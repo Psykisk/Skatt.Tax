@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="no" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkatteNett DriftAgent v3 — Hyperskala Skatte- &amp; Driftsplattform</title>
+
+  <!-- Tailwind CSS Latest (v4 Browser Build) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons Latest -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.92);
+        opacity: 0.75;
+      }
+      70% {
+        transform: scale(1.24);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.24);
+        opacity: 0;
+      }
+    }
+
+    @keyframes scanBeam {
+      0% {
+        transform: translateX(-120%);
+      }
+      100% {
+        transform: translateX(260%);
+      }
+    }
+
+    .animate-flow-dash {
+      animation: flowDash 1.1s linear infinite;
+    }
+
+    .animate-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    .animate-scan-beam {
+      animation: scanBeam 3.4s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar for Dark UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121417;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A3038;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A3FF12;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#121417] text-[#F3F4F6] font-sans antialiased selection:bg-[#A3FF12] selection:text-[#121417]">
+
+  <!-- TOP PILL NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-[#121417]/90 backdrop-blur-xl border-b border-[#262A30]">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-[#A3FF12] flex items-center justify-center shadow-[0_0_20px_rgba(163,255,18,0.3)]">
+            <i data-lucide="shield-check" class="h-6 w-6 text-[#121417] stroke-[2.5]"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-bold tracking-tight text-white">SkatteNett</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#A3FF12]/15 text-[#A3FF12] border border-[#A3FF12]/30">
+                DRIFT AGENT v3
+              </span>
+            </div>
+            <p class="text-[11px] text-[#9CA3AF]">
+              Selvstendig skatteselskap &bull; Null papir &amp; 0.00% menneskelig avvik
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Pill Menu -->
+      <nav id="top-nav" class="flex items-center gap-1 bg-[#191C20] p-1.5 rounded-full border border-[#262A30] overflow-x-auto max-w-full">
+        <button data-tab="showcase" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap bg-[#A3FF12] text-[#121417] shadow-[0_0_16px_rgba(163,255,18,0.25)]">
+          <i data-lucide="cpu" class="h-3.5 w-3.5"></i>
+          <span>Teknologi &amp; Synk</span>
+        </button>
+        <button data-tab="dashboard" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap text-[#9CA3AF] hover:text-white hover:bg-[#22262C]">
+          <i data-lucide="network" class="h-3.5 w-3.5"></i>
+          <span>Nettgraf &amp; Agent</span>
+        </button>
+        <button data-tab="rounds" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap text-[#9CA3AF] hover:text-white hover:bg-[#22262C]">
+          <i data-lucide="bar-chart-3" class="h-3.5 w-3.5"></i>
+          <span>20 Runder Statistikk</span>
+        </button>
+        <button data-tab="withholding" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap text-[#9CA3AF] hover:text-white hover:bg-[#22262C]">
+          <i data-lucide="calculator" class="h-3.5 w-3.5"></i>
+          <span>Omholding av Skatt</span>
+        </button>
+        <button data-tab="templates" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap text-[#9CA3AF] hover:text-white hover:bg-[#22262C]">
+          <i data-lucide="file-code-2" class="h-3.5 w-3.5"></i>
+          <span>PG18 &amp; Vite Maler</span>
+        </button>
+      </nav>
+
+      <!-- Right Status Badges -->
+      <div class="hidden xl:flex items-center gap-2.5">
+        <div class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#191C20] border border-[#262A30] text-xs">
+          <span class="h-2 w-2 rounded-full bg-[#A3FF12] animate-ping"></span>
+          <span class="text-[#9CA3AF]">PG18 + Vite 6.2 + TW v4</span>
+        </div>
+        <div id="sync-rate-badge" class="px-3.5 py-2 rounded-full bg-[#191C20] border border-[#262A30] text-xs font-mono text-[#A3FF12]">
+          148 920 synk/t
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT SHELL WITH LEFT ICON RAIL -->
+  <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 flex gap-5">
+    <!-- Left Vertical Icon Rail -->
+    <aside class="hidden md:flex flex-col items-center gap-3 pt-1">
+      <button data-tab="showcase" title="Teknologi &amp; Synk" class="rail-btn h-11 w-11 rounded-full flex items-center justify-center transition-all border bg-[#A3FF12] text-[#121417] border-[#A3FF12] shadow-[0_0_15px_rgba(163,255,18,0.3)]">
+        <i data-lucide="cpu" class="h-4 w-4"></i>
+      </button>
+      <button data-tab="dashboard" title="Nettgraf &amp; Agent" class="rail-btn h-11 w-11 rounded-full flex items-center justify-center transition-all border bg-[#191C20] text-[#9CA3AF] border-[#262A30] hover:text-white hover:border-[#3A404A]">
+        <i data-lucide="network" class="h-4 w-4"></i>
+      </button>
+      <button data-tab="rounds" title="20 Runder Statistikk" class="rail-btn h-11 w-11 rounded-full flex items-center justify-center transition-all border bg-[#191C20] text-[#9CA3AF] border-[#262A30] hover:text-white hover:border-[#3A404A]">
+        <i data-lucide="bar-chart-3" class="h-4 w-4"></i>
+      </button>
+      <button data-tab="withholding" title="Omholding av Skatt" class="rail-btn h-11 w-11 rounded-full flex items-center justify-center transition-all border bg-[#191C20] text-[#9CA3AF] border-[#262A30] hover:text-white hover:border-[#3A404A]">
+        <i data-lucide="calculator" class="h-4 w-4"></i>
+      </button>
+      <button data-tab="templates" title="PG18 &amp; Vite Maler" class="rail-btn h-11 w-11 rounded-full flex items-center justify-center transition-all border bg-[#191C20] text-[#9CA3AF] border-[#262A30] hover:text-white hover:border-[#3A404A]">
+        <i data-lucide="file-code-2" class="h-4 w-4"></i>
+      </button>
+    </aside>
+
+    <!-- CONTENT WORKSPACE -->
+    <main class="flex-1 min-w-0 space-y-6">
+      <!-- TOP 4 KPI CARDS -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-[#191C20] border border-[#262A30] rounded-[20px] p-5 hover:border-[#A3FF12]/40 transition-all group">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-[#9CA3AF]">Total Omsetning (20 Runder)</span>
+            <div class="h-8 w-8 rounded-full bg-[#22262C] flex items-center justify-center text-[#9CA3AF] group-hover:bg-[#A3FF12] group-hover:text-[#121417] transition-colors">
+              <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+            </div>
+          </div>
+          <div id="kpi-total-rev" class="text-2xl sm:text-[26px] font-bold tracking-tight text-white font-mono">
+            14 385 000 kr
+          </div>
+          <div class="mt-2.5 flex items-center gap-1.5 text-xs text-[#A3FF12]">
+            <i data-lucide="trending-up" class="h-3.5 w-3.5"></i>
+            <span>+14.2% autonom vekst</span>
+          </div>
+        </div>
+
+        <div class="bg-[#191C20] border border-[#262A30] rounded-[20px] p-5 hover:border-[#A3FF12]/40 transition-all group">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-[#9CA3AF]">Tilbakeholdt Skatt (Sikret)</span>
+            <div class="h-8 w-8 rounded-full bg-[#22262C] flex items-center justify-center text-[#9CA3AF] group-hover:bg-[#A3FF12] group-hover:text-[#121417] transition-colors">
+              <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+            </div>
+          </div>
+          <div id="kpi-total-tax" class="text-2xl sm:text-[26px] font-bold tracking-tight text-white font-mono">
+            4 351 463 kr
+          </div>
+          <div class="mt-2.5 flex items-center gap-1.5 text-xs text-[#A3FF12]">
+            <i data-lucide="lock" class="h-3.5 w-3.5"></i>
+            <span>100% låst i skattehvelv</span>
+          </div>
+        </div>
+
+        <div class="bg-[#191C20] border border-[#262A30] rounded-[20px] p-5 hover:border-[#A3FF12]/40 transition-all group">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-[#9CA3AF]">Papir- &amp; Menneskeavvik</span>
+            <div class="h-8 w-8 rounded-full bg-[#22262C] flex items-center justify-center text-[#9CA3AF] group-hover:bg-[#A3FF12] group-hover:text-[#121417] transition-colors">
+              <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+            </div>
+          </div>
+          <div class="text-2xl sm:text-[26px] font-bold tracking-tight text-white font-mono">
+            0.00%
+          </div>
+          <div class="mt-2.5 flex items-center gap-1.5 text-xs text-[#A3FF12]">
+            <i data-lucide="file-x-2" class="h-3.5 w-3.5"></i>
+            <span>100% maskinell synkronisering</span>
+          </div>
+        </div>
+
+        <div class="bg-[#191C20] border border-[#262A30] rounded-[20px] p-5 hover:border-[#A3FF12]/40 transition-all group">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-medium text-[#9CA3AF]">Skatte-Compliance Score</span>
+            <div class="h-8 w-8 rounded-full bg-[#22262C] flex items-center justify-center text-[#9CA3AF] group-hover:bg-[#A3FF12] group-hover:text-[#121417] transition-colors">
+              <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+            </div>
+          </div>
+          <div id="kpi-avg-score" class="text-2xl sm:text-[26px] font-bold tracking-tight text-white font-mono">
+            98.10%
+          </div>
+          <div class="mt-2.5 flex items-center gap-1.5 text-xs text-[#A3FF12]">
+            <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+            <span>4 driftsområder overvåket</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- TAB 1: TEKNOLOGI & SYNKRONISERING (PRESENTASJONSANIMASJON)         -->
+      <!-- ================================================================== -->
+      <section id="panel-showcase" class="tab-panel space-y-6">
+        <div class="relative overflow-hidden bg-[#191C20] border border-[#262A30] rounded-[24px] p-6 sm:p-8">
+          <div class="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-[#A3FF12]/[0.05] to-transparent animate-scan-beam"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left Narrative -->
+            <div class="lg:col-span-5 space-y-5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#A3FF12]/10 border border-[#A3FF12]/30 text-[#A3FF12] text-xs font-semibold">
+                <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+                <span>Hyperskala Skatte- &amp; Driftsteknologi</span>
+              </div>
+
+              <h1 class="text-2xl sm:text-3xl font-bold text-white leading-tight">
+                Null papir. Null menneskelige avvik.
+                <span class="text-[#A3FF12]">100% sanntids synkronisering.</span>
+              </h1>
+
+              <p class="text-sm text-[#9CA3AF] leading-relaxed">
+                Vårt selvstendige skatteselskap opererer som en integrert teknologisk driftsagent
+                på tvers av hele konsernet. Alle bilag, skattetrekk, MVA-oppgjør og 20-runders
+                målinger synkroniseres maskinelt i millisekunder.
+              </p>
+
+              <!-- Before vs After Comparison Pills -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="p-3.5 rounded-2xl bg-[#121417] border border-red-500/20">
+                  <div class="flex items-center gap-2 text-xs font-semibold text-red-400 mb-1">
+                    <i data-lucide="file-x-2" class="h-4 w-4"></i>
+                    <span>Utfaset: Manuell &amp; Papir</span>
+                  </div>
+                  <p class="text-[11px] text-[#9CA3AF]">
+                    Ingen manuelle Excel-ark, ingen feilføringer eller forsinkede skatteavsetninger.
+                  </p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-[#121417] border border-[#A3FF12]/30">
+                  <div class="flex items-center gap-2 text-xs font-semibold text-[#A3FF12] mb-1">
+                    <i data-lucide="zap" class="h-4 w-4"></i>
+                    <span>Aktivt: Autonom Synk</span>
+                  </div>
+                  <p class="text-[11px] text-[#9CA3AF]">
+                    Direkte kryptografisk kobling mellom ERP, PostgreSQL 18 og Skatteetaten API.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button onclick="switchTab('dashboard')" class="px-5 py-2.5 rounded-full bg-[#A3FF12] text-[#121417] text-xs font-bold hover:brightness-110 transition-all flex items-center gap-2 cursor-pointer">
+                  <span>Åpne Nettgraf Dashboard</span>
+                  <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+                </button>
+                <button onclick="switchTab('rounds')" class="px-5 py-2.5 rounded-full bg-[#22262C] text-white text-xs font-semibold hover:bg-[#2C313A] transition-all border border-[#323741] cursor-pointer">
+                  Se 20-Runders Statistikk
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Interactive Animated Architecture Canvas -->
+            <div class="lg:col-span-7 bg-[#121417] border border-[#262A30] rounded-[20px] p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2 text-xs font-semibold text-white">
+                  <i data-lucide="radio" class="h-4 w-4 text-[#A3FF12] animate-pulse"></i>
+                  <span>Sanntids Synkroniseringsmotor (Hyperskala)</span>
+                </div>
+                <span class="text-[11px] font-mono text-[#A3FF12] bg-[#A3FF12]/10 px-2.5 py-0.5 rounded-full">
+                  LATENS: 9.4 ms
+                </span>
+              </div>
+
+              <svg viewBox="0 0 680 310" class="w-full h-auto" role="img" aria-label="Animert flytdiagram som viser papirløs sanntidssynkronisering">
+                <defs>
+                  <pattern id="techGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <rect width="680" height="310" rx="14" fill="url(#techGrid)" />
+
+                <!-- Animated Data Streams Left -> Center -->
+                <path d="M 175 55 C 240 55, 245 155, 300 155" fill="none" stroke="#2A3038" stroke-width="2" />
+                <path d="M 175 55 C 240 55, 245 155, 300 155" fill="none" stroke="#A3FF12" stroke-width="2" stroke-dasharray="6 6" class="animate-flow-dash" />
+
+                <path d="M 175 120 C 240 120, 245 155, 300 155" fill="none" stroke="#2A3038" stroke-width="2" />
+                <path d="M 175 120 C 240 120, 245 155, 300 155" fill="none" stroke="#A3FF12" stroke-width="2" stroke-dasharray="6 6" class="animate-flow-dash" />
+
+                <path d="M 175 190 C 240 190, 245 155, 300 155" fill="none" stroke="#2A3038" stroke-width="2" />
+                <path d="M 175 190 C 240 190, 245 155, 300 155" fill="none" stroke="#A3FF12" stroke-width="2" stroke-dasharray="6 6" class="animate-flow-dash" />
+
+                <path d="M 175 255 C 240 255, 245 155, 300 155" fill="none" stroke="#2A3038" stroke-width="2" />
+                <path d="M 175 255 C 240 255, 245 155, 300 155" fill="none" stroke="#A3FF12" stroke-width="2" stroke-dasharray="6 6" class="animate-flow-dash" />
+
+                <!-- Animated Data Streams Center -> Right -->
+                <path d="M 390 155 C 445 155, 450 85, 500 85" fill="none" stroke="#2A3038" stroke-width="2" />
+                <path d="M 390 155 C 445 155, 450 85, 500 85" fill="none" stroke="#A3FF12" stroke-width="2.5" stroke-dasharray="6 6" class="animate-flow-dash" />
+
+                <path d="M 390 155 C 445 155, 450 225, 500 225" fill="none" stroke="#2A3038" stroke-width="2" />
+                <path d="M 390 155 C 445 155, 450 225, 500 225" fill="none" stroke="#A3FF12" stroke-width="2.5" stroke-dasharray="6 6" class="animate-flow-dash" />
+
+                <!-- Left Column: 4 Operational Divisions -->
+                <g transform="translate(20, 32)">
+                  <rect width="155" height="46" rx="12" fill="#191C20" stroke="#2E343D" stroke-width="1.5" />
+                  <circle cx="16" cy="23" r="4" fill="#A3FF12" />
+                  <text x="28" y="20" fill="#FFFFFF" font-size="11" font-weight="700">Tech &amp; AI Drift</text>
+                  <text x="28" y="34" fill="#9CA3AF" font-size="9.5">API Stream &bull; 0 Papir</text>
+                </g>
+
+                <g transform="translate(20, 97)">
+                  <rect width="155" height="46" rx="12" fill="#191C20" stroke="#2E343D" stroke-width="1.5" />
+                  <circle cx="16" cy="23" r="4" fill="#A3FF12" />
+                  <text x="28" y="20" fill="#FFFFFF" font-size="11" font-weight="700">Maritim &amp; Logistikk</text>
+                  <text x="28" y="34" fill="#9CA3AF" font-size="9.5">ERP Telemetri &bull; Live</text>
+                </g>
+
+                <g transform="translate(20, 167)">
+                  <rect width="155" height="46" rx="12" fill="#191C20" stroke="#2E343D" stroke-width="1.5" />
+                  <circle cx="16" cy="23" r="4" fill="#A3FF12" />
+                  <text x="28" y="20" fill="#FFFFFF" font-size="11" font-weight="700">Energi &amp; Kraft</text>
+                  <text x="28" y="34" fill="#9CA3AF" font-size="9.5">Sanntids Målerdata</text>
+                </g>
+
+                <g transform="translate(20, 232)">
+                  <rect width="155" height="46" rx="12" fill="#191C20" stroke="#2E343D" stroke-width="1.5" />
+                  <circle cx="16" cy="23" r="4" fill="#A3FF12" />
+                  <text x="28" y="20" fill="#FFFFFF" font-size="11" font-weight="700">Eiendom &amp; Bygg</text>
+                  <text x="28" y="34" fill="#9CA3AF" font-size="9.5">Auto-MVA &amp; Bilag</text>
+                </g>
+
+                <!-- Center Hub: Autonomous SkatteAgent -->
+                <g transform="translate(345, 155)">
+                  <circle r="54" fill="none" stroke="#A3FF12" stroke-width="1.5" class="animate-pulse-ring" />
+                  <circle r="46" fill="#191C20" stroke="#A3FF12" stroke-width="2.5" />
+                  <text y="-6" text-anchor="middle" fill="#A3FF12" font-size="11" font-weight="800">SKATTEAGENT</text>
+                  <text y="9" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="600">Kjerne-Synk</text>
+                  <text y="22" text-anchor="middle" fill="#9CA3AF" font-size="8.5">0.00% Avvik</text>
+                </g>
+
+                <!-- Right Column: Outputs -->
+                <g transform="translate(500, 52)">
+                  <rect width="160" height="64" rx="14" fill="#191C20" stroke="#A3FF12" stroke-width="1.5" />
+                  <text x="16" y="24" fill="#A3FF12" font-size="11" font-weight="700">Skatteetaten API</text>
+                  <text x="16" y="40" fill="#FFFFFF" font-size="10">Altinn 3 / Maskinporten</text>
+                  <text x="16" y="53" fill="#9CA3AF" font-size="9">Signert &amp; Verifisert</text>
+                </g>
+
+                <g transform="translate(500, 192)">
+                  <rect width="160" height="64" rx="14" fill="#191C20" stroke="#38BDF8" stroke-width="1.5" />
+                  <text x="16" y="24" fill="#38BDF8" font-size="11" font-weight="700">Skattetrekk Hvelv</text>
+                  <text x="16" y="40" fill="#FFFFFF" font-size="10">Automatisk Omholding</text>
+                  <text x="16" y="53" fill="#9CA3AF" font-size="9">4.35M NOK Sperret</text>
+                </g>
+              </svg>
+
+              <!-- Live Ticker Bar -->
+              <div class="mt-3 p-3 rounded-xl bg-[#191C20] border border-[#262A30] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span id="ticker-id" class="px-2 py-0.5 rounded bg-[#A3FF12] text-[#121417] font-mono font-bold text-[10px]">
+                    TX-90841
+                  </span>
+                  <span id="ticker-area" class="font-semibold text-white">Energi &amp; Kraft:</span>
+                  <span id="ticker-event" class="text-[#9CA3AF]">Grunnrenteskatt beregnet &amp; låst i hvelv</span>
+                </div>
+                <div class="flex items-center gap-3 font-mono text-[11px]">
+                  <span id="ticker-amount" class="text-[#A3FF12]">+142 500 NOK</span>
+                  <span id="ticker-latency" class="text-[#6B7280]">11ms</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom 3 Technology Pillars -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-[#191C20] border border-[#262A30] rounded-[20px] p-5">
+            <div class="h-10 w-10 rounded-xl bg-[#A3FF12]/15 text-[#A3FF12] flex items-center justify-center mb-3">
+              <i data-lucide="file-x-2" class="h-5 w-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-white mb-1.5">100% Papirløs Verdikjede</h3>
+            <p class="text-xs text-[#9CA3AF] leading-relaxed">
+              Alle kvitteringer, grunnlagsdata og skatteberegninger fødes digitalt i PostgreSQL 18
+              med kryptografisk hash-signatur. Fysiske bilag og manuell punsjing er fullstendig fjernet.
+            </p>
+          </div>
+
+          <div class="bg-[#191C20] border border-[#262A30] rounded-[20px] p-5">
+            <div class="h-10 w-10 rounded-xl bg-[#A3FF12]/15 text-[#A3FF12] flex items-center justify-center mb-3">
+              <i data-lucide="user-check" class="h-5 w-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-white mb-1.5">Eliminering av Menneskelige Avvik</h3>
+            <p class="text-xs text-[#9CA3AF] leading-relaxed">
+              Deterministiske skatteregler validert over 20 kontinuerlige målerunder sikrer at
+              forskuddstrekk, grunnrente og selskapsskatt alltid stemmer på øret.
+            </p>
+          </div>
+
+          <div class="bg-[#191C20] border border-[#262A30] rounded-[20px] p-5">
+            <div class="h-10 w-10 rounded-xl bg-[#A3FF12]/15 text-[#A3FF12] flex items-center justify-center mb-3">
+              <i data-lucide="server" class="h-5 w-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-white mb-1.5">Selvstendig SkatteAgent i Konsern</h3>
+            <p class="text-xs text-[#9CA3AF] leading-relaxed">
+              Skatteselskapet opptrer som en uavhengig, høyteknologisk agent på tvers av Tech,
+              Maritim, Energi og Eiendom &ndash; og tar skatteutvikling på største alvor.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- TAB 2: NETTGRAF DASHBOARD & SELVSTENDIG SKATTEAGENT                -->
+      <!-- ================================================================== -->
+      <section id="panel-dashboard" class="tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Interactive Network Graph SVG Canvas -->
+          <div class="lg:col-span-2 bg-[#191C20] border border-[#262A30] rounded-[22px] p-5 flex flex-col">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="network" class="h-4 w-4 text-[#A3FF12]"></i>
+                  <span>Nettgraf Dashboard: Selvstendig SkatteAgent på Tvers av Drift</span>
+                </h2>
+                <p class="text-xs text-[#9CA3AF]">
+                  Klikk på en node for å inspisere skattemandat, tilbakeholdelsesgrad og driftskobling
+                </p>
+              </div>
+              <span class="text-[11px] px-3 py-1 rounded-full bg-[#A3FF12]/15 text-[#A3FF12] font-semibold self-start">
+                Live Topologi
+              </span>
+            </div>
+
+            <div class="relative w-full bg-[#121417] rounded-2xl border border-[#262A30] overflow-hidden">
+              <svg id="network-svg" viewBox="0 0 800 470" class="w-full h-auto select-none" role="img" aria-label="Interaktiv nettgraf for SkatteAgent AS">
+                <!-- Populated dynamically via JS for interactive node selection -->
+              </svg>
+            </div>
+          </div>
+
+          <!-- Right Panel: Selected Node Details & Donut Breakdown -->
+          <div class="space-y-6">
+            <!-- Selected Node Inspector -->
+            <div class="bg-[#191C20] border border-[#262A30] rounded-[22px] p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#A3FF12]">
+                  Node-inspeksjon
+                </span>
+                <span id="node-status" class="px-2.5 py-0.5 text-xs rounded-full bg-[#A3FF12]/15 text-[#A3FF12] font-semibold">
+                  Operativ &bull; 0 Avvik
+                </span>
+              </div>
+              <h3 id="node-title" class="text-lg font-bold text-white">SkatteAgent AS</h3>
+              <p id="node-sublabel" class="text-xs text-[#9CA3AF] mb-3">Selvstendig Driftsagent</p>
+              <p id="node-desc" class="text-sm text-[#D1D5DB] leading-relaxed mb-4">
+                Uavhengig skatte- og compliance-enhet integrert som autonom driftsagent i konsernet. Tar skatteutvikling på alvor med sanntids regelmotor.
+              </p>
+              <div class="grid grid-cols-2 gap-3 pt-3 border-t border-[#262A30]">
+                <div>
+                  <div class="text-[11px] text-[#9CA3AF]">Skatteregime / Rolle</div>
+                  <div id="node-regime" class="text-xs font-semibold text-white mt-0.5">
+                    100% Autonom Overvåking
+                  </div>
+                </div>
+                <div>
+                  <div class="text-[11px] text-[#9CA3AF]">Håndtert Volum</div>
+                  <div id="node-volume" class="text-xs font-bold text-[#A3FF12] mt-0.5">
+                    12.4M NOK
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Donut Chart Breakdown -->
+            <div class="bg-[#191C20] border border-[#262A30] rounded-[22px] p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-white">Fordeling per Driftsområde</h3>
+                <span class="text-[11px] text-[#9CA3AF]">12.4M NOK</span>
+              </div>
+
+              <div class="flex items-center justify-center my-2">
+                <svg viewBox="0 0 180 180" class="w-40 h-40">
+                  <circle cx="90" cy="90" r="64" fill="none" stroke="#262A30" stroke-width="20" />
+                  <!-- Maritim 33.1% -->
+                  <circle cx="90" cy="90" r="64" fill="none" stroke="#A3FF12" stroke-width="20" stroke-dasharray="133 402" stroke-dashoffset="0" transform="rotate(-90 90 90)" />
+                  <!-- Tech 30.6% -->
+                  <circle cx="90" cy="90" r="64" fill="none" stroke="#65A30D" stroke-width="20" stroke-dasharray="123 402" stroke-dashoffset="-135" transform="rotate(-90 90 90)" />
+                  <!-- Energi 23.4% -->
+                  <circle cx="90" cy="90" r="64" fill="none" stroke="#3F6212" stroke-width="20" stroke-dasharray="94 402" stroke-dashoffset="-260" transform="rotate(-90 90 90)" />
+                  <!-- Eiendom 12.9% -->
+                  <circle cx="90" cy="90" r="64" fill="none" stroke="#E2E8F0" stroke-width="20" stroke-dasharray="50 402" stroke-dashoffset="-356" transform="rotate(-90 90 90)" />
+                  <text x="90" y="86" text-anchor="middle" fill="#9CA3AF" font-size="9">Største Område</text>
+                  <text x="90" y="101" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">Maritim 33.1%</text>
+                </svg>
+              </div>
+
+              <div class="space-y-2 mt-2">
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5 rounded-full bg-[#A3FF12]"></span>
+                    <span class="text-[#D1D5DB]">Maritim &amp; Logistikk</span>
+                  </div>
+                  <span class="font-mono text-[#9CA3AF]">4.1M (33.1%)</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5 rounded-full bg-[#65A30D]"></span>
+                    <span class="text-[#D1D5DB]">Tech &amp; AI Drift</span>
+                  </div>
+                  <span class="font-mono text-[#9CA3AF]">3.8M (30.6%)</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5 rounded-full bg-[#3F6212]"></span>
+                    <span class="text-[#D1D5DB]">Energi &amp; Kraft</span>
+                  </div>
+                  <span class="font-mono text-[#9CA3AF]">2.9M (23.4%)</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="h-2.5 w-2.5 rounded-full bg-[#E2E8F0]"></span>
+                    <span class="text-[#D1D5DB]">Eiendom &amp; Utvikling</span>
+                  </div>
+                  <span class="font-mono text-[#9CA3AF]">1.6M (12.9%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- TAB 3: 20 RUNDER MÅLE- OG STATISTIKKPANEL                          -->
+      <!-- ================================================================== -->
+      <section id="panel-rounds" class="tab-panel hidden space-y-6">
+        <div class="bg-[#191C20] border border-[#262A30] rounded-[22px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="h-5 w-5 text-[#A3FF12]"></i>
+              <span>20-Runders Måle- og Statistikkpanel</span>
+            </h2>
+            <p class="text-xs text-[#9CA3AF]">
+              Kontinuerlig måling over 20 runder uten manuelle avvik eller papirarbeid
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-filter="ALL" class="round-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-[#A3FF12] text-[#121417] cursor-pointer">
+              Alle 20 Runder
+            </button>
+            <button data-filter="1-10" class="round-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-[#121417] border border-[#262A30] text-[#9CA3AF] hover:text-white cursor-pointer">
+              Runde 1&ndash;10
+            </button>
+            <button data-filter="11-20" class="round-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-[#121417] border border-[#262A30] text-[#9CA3AF] hover:text-white cursor-pointer">
+              Runde 11&ndash;20
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Responsive SVG Bar Chart for 20 Rounds -->
+        <div class="bg-[#191C20] border border-[#262A30] rounded-[22px] p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm font-bold text-white">
+              20-Runders Telemetri: Netto Drift vs. Tilbakeholdt Skatt (NOK)
+            </h3>
+            <div class="flex items-center gap-4 text-xs">
+              <span class="flex items-center gap-1.5 text-[#D1D5DB]">
+                <span class="h-2.5 w-2.5 rounded-sm bg-[#3F6212]"></span> Netto Drift
+              </span>
+              <span class="flex items-center gap-1.5 text-[#D1D5DB]">
+                <span class="h-2.5 w-2.5 rounded-sm bg-[#A3FF12]"></span> Tilbakeholdt Skatt
+              </span>
+            </div>
+          </div>
+
+          <div id="rounds-chart-container" class="w-full overflow-x-auto">
+            <!-- Rendered dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- 20 Rounds Matrix Table -->
+        <div class="bg-[#191C20] border border-[#262A30] rounded-[22px] overflow-hidden">
+          <div class="p-4 border-b border-[#262A30] flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Målerunde-matrise (Runde 1 til 20)</h3>
+            <span id="selected-round-badge" class="text-xs text-[#9CA3AF]">
+              Valgt runde: #20 (Eiendom &amp; Bygg)
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[#262A30] bg-[#121417] text-[11px] uppercase text-[#9CA3AF]">
+                  <th class="py-3 px-4">Runde</th>
+                  <th class="py-3 px-4">Dato</th>
+                  <th class="py-3 px-4">Primært Driftsområde</th>
+                  <th class="py-3 px-4 text-right">Brutto Omsetning</th>
+                  <th class="py-3 px-4 text-right">Tilbakeholdt Skatt</th>
+                  <th class="py-3 px-4 text-right">Samsvar</th>
+                  <th class="py-3 px-4">Verifisering</th>
+                </tr>
+              </thead>
+              <tbody id="rounds-table-body" class="divide-y divide-[#262A30] text-xs">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- TAB 4: OMHOLDING AV SKATT (TAX WITHHOLDING ENGINE)                 -->
+      <!-- ================================================================== -->
+      <section id="panel-withholding" class="tab-panel hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Simulator Controls -->
+          <div class="lg:col-span-5 bg-[#191C20] border border-[#262A30] rounded-[22px] p-6 space-y-5">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="calculator" class="h-5 w-5 text-[#A3FF12]"></i>
+                <span>Motor for Omholding av Skatt</span>
+              </h2>
+              <p class="text-xs text-[#9CA3AF] mt-1">
+                Simuler og konfigurer automatisk tilbakeholdelse per driftsområde før utbytte
+                eller videre investering.
+              </p>
+            </div>
+
+            <div>
+              <label for="gross-input" class="block text-xs font-medium text-[#D1D5DB] mb-1.5">
+                Brutto Periodeomsetning / Grunnlag (NOK)
+              </label>
+              <input id="gross-input" type="number" min="50000" step="25000" value="1250000" class="w-full px-3.5 py-2.5 rounded-xl bg-[#121417] border border-[#2E343D] text-white font-mono text-sm focus:outline-none focus:border-[#A3FF12]" />
+              <input id="gross-range" type="range" min="100000" max="10000000" step="50000" value="1250000" class="w-full mt-2 accent-[#A3FF12]" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[#D1D5DB] mb-1.5">
+                Driftsområde &amp; Skatteregime
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="regime-buttons">
+                <button data-regime="ALMINNELIG" class="regime-btn p-3 rounded-xl border text-left transition-all bg-[#A3FF12]/10 border-[#A3FF12] text-white cursor-pointer">
+                  <div class="text-xs font-bold text-white">Alminnelig (22%)</div>
+                  <div class="text-[11px] text-[#9CA3AF]">Standard konserndrift</div>
+                </button>
+                <button data-regime="GRUNNRENTE" class="regime-btn p-3 rounded-xl border text-left transition-all bg-[#121417] border-[#262A30] text-[#9CA3AF] hover:border-[#3A404A] cursor-pointer">
+                  <div class="text-xs font-bold text-white">Energi (45%)</div>
+                  <div class="text-[11px] text-[#9CA3AF]">Vannkraft / Grunnrente</div>
+                </button>
+                <button data-regime="REDERI" class="regime-btn p-3 rounded-xl border text-left transition-all bg-[#121417] border-[#262A30] text-[#9CA3AF] hover:border-[#3A404A] cursor-pointer">
+                  <div class="text-xs font-bold text-white">Maritim (~4.5%)</div>
+                  <div class="text-[11px] text-[#9CA3AF]">Rederiskatteordning</div>
+                </button>
+                <button data-regime="TECH_FOU" class="regime-btn p-3 rounded-xl border text-left transition-all bg-[#121417] border-[#262A30] text-[#9CA3AF] hover:border-[#3A404A] cursor-pointer">
+                  <div class="text-xs font-bold text-white">Tech &amp; FoU (18.2%)</div>
+                  <div class="text-[11px] text-[#9CA3AF]">Med SkatteFUNN-fradrag</div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-[#D1D5DB] font-medium">Sikkerhetsbuffer for skatteutvikling</span>
+                <span id="buffer-label" class="text-[#A3FF12] font-bold">3.5%</span>
+              </div>
+              <input id="buffer-range" type="range" min="0" max="10" step="0.5" value="3.5" class="w-full accent-[#A3FF12]" />
+            </div>
+
+            <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#121417] border border-[#262A30]">
+              <div>
+                <div class="text-xs font-semibold text-white">Automatisk sperring i Skattetrekk Hvelv</div>
+                <div class="text-[11px] text-[#9CA3AF]">Overfører beløpet umiddelbart ved bokføring</div>
+              </div>
+              <button id="escrow-toggle" class="w-11 h-6 rounded-full transition-colors p-0.5 bg-[#A3FF12] cursor-pointer">
+                <div id="escrow-knob" class="h-5 w-5 rounded-full bg-[#121417] transition-transform translate-x-5"></div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Breakdown & Visual Allocation -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="bg-[#191C20] border border-[#262A30] rounded-[22px] p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white">
+                  Beregnet Tilbakeholdelse &amp; Likviditetsfordeling
+                </h3>
+                <span id="effective-rate-badge" class="px-3 py-1 rounded-full bg-[#A3FF12]/15 text-[#A3FF12] text-xs font-bold">
+                  Effektiv omholding: 29.03%
+                </span>
+              </div>
+
+              <!-- Stacked Progress Bar -->
+              <div class="w-full h-4 rounded-full bg-[#121417] overflow-hidden flex border border-[#262A30] mb-6">
+                <div id="bar-corp" style="width: 22%" class="bg-[#A3FF12] h-full transition-all duration-300"></div>
+                <div id="bar-aga" style="width: 3.5%" class="bg-[#65A30D] h-full transition-all duration-300"></div>
+                <div id="bar-buf" style="width: 3.5%" class="bg-white h-full transition-all duration-300"></div>
+                <div id="bar-net" style="width: 71%" class="bg-[#2A3038] h-full transition-all duration-300"></div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-[#121417] border border-[#262A30]">
+                  <div class="flex items-center gap-2 text-xs text-[#9CA3AF]">
+                    <span class="h-2.5 w-2.5 rounded-full bg-[#A3FF12]"></span>
+                    <span>Beregnet Selskapsskatt</span>
+                  </div>
+                  <div id="val-corp" class="text-xl font-bold text-white mt-1 font-mono">275 000 kr</div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#121417] border border-[#262A30]">
+                  <div class="flex items-center gap-2 text-xs text-[#9CA3AF]">
+                    <span class="h-2.5 w-2.5 rounded-full bg-[#65A30D]"></span>
+                    <span>Arbeidsgiveravgift &amp; Forskudd</span>
+                  </div>
+                  <div id="val-aga" class="text-xl font-bold text-white mt-1 font-mono">44 063 kr</div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#121417] border border-[#262A30]">
+                  <div class="flex items-center gap-2 text-xs text-[#9CA3AF]">
+                    <span class="h-2.5 w-2.5 rounded-full bg-white"></span>
+                    <span>Skatteutvikling Sikkerhetsbuffer</span>
+                  </div>
+                  <div id="val-buf" class="text-xl font-bold text-white mt-1 font-mono">43 750 kr</div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#A3FF12]/10 border border-[#A3FF12]/40">
+                  <div class="text-xs text-[#A3FF12] font-semibold">
+                    Totalt Tilbakeholdt av SkatteAgent
+                  </div>
+                  <div id="val-total-withheld" class="text-xl font-bold text-[#A3FF12] mt-1 font-mono">362 813 kr</div>
+                </div>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-[#262A30] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs text-[#9CA3AF]">Netto frigjort arbeidskapital:</span>
+                  <span id="val-net-remaining" class="ml-2 text-base font-bold text-white font-mono">887 187 kr</span>
+                </div>
+                <span id="escrow-status-text" class="text-xs text-[#A3FF12] flex items-center gap-1.5 font-medium">
+                  <i data-lucide="shield-check" class="h-4 w-4"></i>
+                  <span>Klar for automatisk overføring til skattetrekkskonto</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- TAB 5: POSTGRESQL LATEST & VITE LATEST MALER                       -->
+      <!-- ================================================================== -->
+      <section id="panel-templates" class="tab-panel hidden space-y-6">
+        <div class="bg-[#191C20] border border-[#262A30] rounded-[22px] p-5">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="file-code-2" class="h-5 w-5 text-[#A3FF12]"></i>
+            <span>Produksjonsklare Maler: PostgreSQL 18 (Latest) &amp; Vite 6.2 (Latest)</span>
+          </h2>
+          <p class="text-xs text-[#9CA3AF] mt-1">
+            Kopier databaseskjemaet for 20-runders skattemåling med UUIDv7 og kryptografisk
+            revisjonsspor, eller bruk Vite-oppsettet for sanntids API-synkronisering.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- PostgreSQL Latest Schema -->
+          <div class="bg-[#191C20] border border-[#262A30] rounded-[22px] overflow-hidden flex flex-col">
+            <div class="px-4 py-3 bg-[#121417] border-b border-[#262A30] flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="database" class="h-4 w-4 text-[#A3FF12]"></i>
+                <span class="text-xs font-bold text-white">schema_pg18.sql (PostgreSQL 18 Latest)</span>
+              </div>
+              <button onclick="copyCode('sql-code', this)" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#22262C] hover:bg-[#A3FF12] hover:text-[#121417] text-xs font-semibold text-white transition-colors cursor-pointer">
+                <span>Kopier SQL</span>
+              </button>
+            </div>
+            <pre class="p-4 text-[11.5px] font-mono text-[#D1D5DB] overflow-x-auto leading-relaxed max-h-[460px]"><code id="sql-code">-- PostgreSQL 18 (Latest) Skjema for SkatteAgent &amp; 20-Runders Måling
+-- Aktiverer UUIDv7 (innebygd i nyeste PostgreSQL) og null-avvik revisjonsspor
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- 1. Driftsområder i konsernet
+CREATE TABLE driftsomrader (
+    omrade_id UUID PRIMARY KEY DEFAULT uuidv7(),
+    kode VARCHAR(32) UNIQUE NOT NULL,
+    navn VARCHAR(120) NOT NULL,
+    skatteregime VARCHAR(64) NOT NULL, -- 'ALMINNELIG_22', 'GRUNNRENTE_45', 'REDERI'
+    agent_status VARCHAR(24) DEFAULT 'AUTONOM_AKTIV',
+    opprettet_tid TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 2. Selvstendig SkatteAgent Konfigurasjon
+CREATE TABLE skatte_agent_mandat (
+    mandat_id UUID PRIMARY KEY DEFAULT uuidv7(),
+    omrade_id UUID NOT NULL REFERENCES driftsomrader(omrade_id) ON DELETE RESTRICT,
+    tilbakeholdelses_prosent NUMERIC(5,2) NOT NULL CHECK (tilbakeholdelses_prosent BETWEEN 0 AND 100),
+    auto_overforing_skattetrekk BOOLEAN DEFAULT TRUE,
+    menneskelig_avvik_toleranse NUMERIC(5,4) DEFAULT 0.0000,
+    sist_revidert TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. 20-Runders Måle- og Statistikklogg
+CREATE TABLE skatte_malerunder (
+    runde_id UUID PRIMARY KEY DEFAULT uuidv7(),
+    runde_nummer SMALLINT NOT NULL CHECK (runde_nummer BETWEEN 1 AND 20),
+    regnskapsaar INT NOT NULL DEFAULT 2026,
+    omrade_id UUID NOT NULL REFERENCES driftsomrader(omrade_id),
+    brutto_omsetning NUMERIC(15,2) NOT NULL,
+    beregnet_skatt NUMERIC(15,2) NOT NULL,
+    tilbakeholdt_belop NUMERIC(15,2) NOT NULL,
+    samsvars_score NUMERIC(5,2) NOT NULL,
+    hash_signatur TEXT NOT NULL, -- Kryptografisk bevis uten papirbilag
+    registrert_tid TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (regnskapsaar, runde_nummer, omrade_id)
+);
+
+CREATE INDEX idx_malerunder_aar_runde ON skatte_malerunder (regnskapsaar, runde_nummer);
+CREATE INDEX idx_malerunder_omrade ON skatte_malerunder (omrade_id);</code></pre>
+          </div>
+
+          <!-- Vite Latest Config & Package.json -->
+          <div class="space-y-6">
+            <div class="bg-[#191C20] border border-[#262A30] rounded-[22px] overflow-hidden">
+              <div class="px-4 py-3 bg-[#121417] border-b border-[#262A30] flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="terminal" class="h-4 w-4 text-[#A3FF12]"></i>
+                  <span class="text-xs font-bold text-white">vite.config.ts (Vite 6.2 Latest + Tailwind v4)</span>
+                </div>
+                <button onclick="copyCode('vite-code', this)" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#22262C] hover:bg-[#A3FF12] hover:text-[#121417] text-xs font-semibold text-white transition-colors cursor-pointer">
+                  <span>Kopier Vite</span>
+                </button>
+              </div>
+              <pre class="p-4 text-[11.5px] font-mono text-[#D1D5DB] overflow-x-auto leading-relaxed max-h-[240px]"><code id="vite-code">// vite.config.ts (Vite 6.2 Latest med Tailwind CSS v4)
+import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+import path from 'node:path';
+
+export default defineConfig({
+  plugins: [tailwindcss()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+      '@tax-agent': path.resolve(__dirname, './src/modules/tax-agent'),
+    },
+  },
+  server: {
+    port: 5173,
+    strictPort: true,
+    proxy: {
+      '/api/v1/skatt': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
+  },
+  build: {
+    target: 'esnext',
+    sourcemap: true,
+  },
+});</code></pre>
+            </div>
+
+            <div class="bg-[#191C20] border border-[#262A30] rounded-[22px] overflow-hidden">
+              <div class="px-4 py-3 bg-[#121417] border-b border-[#262A30] flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="layers" class="h-4 w-4 text-[#A3FF12]"></i>
+                  <span class="text-xs font-bold text-white">package.json (Vite 6.2 + Tailwind v4 + pg)</span>
+                </div>
+                <button onclick="copyCode('pkg-code', this)" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#22262C] hover:bg-[#A3FF12] hover:text-[#121417] text-xs font-semibold text-white transition-colors cursor-pointer">
+                  <span>Kopier JSON</span>
+                </button>
+              </div>
+              <pre class="p-4 text-[11.5px] font-mono text-[#D1D5DB] overflow-x-auto leading-relaxed max-h-[180px]"><code id="pkg-code">{
+  "name": "skattenett-drift-agent",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "db:migrate": "psql $DATABASE_URL -f ./db/schema_pg18.sql"
+  },
+  "dependencies": {
+    "lucide": "^0.475.0",
+    "pg": "^8.13.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification for Clipboard Copy -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-[#A3FF12] text-[#121417] text-xs font-bold shadow-lg">
+    <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+    <span id="toast-msg">Kopiert til utklippstavlen!</span>
+  </div>
+
+  <!-- INTERACTIVE APPLICATION LOGIC -->
+  <script>
+    // 1. DATA GENERATION (20 Rounds)
+    const ROUNDS_DATA = Array.from({ length: 20 }, (_, i) => {
+      const roundNum = i + 1;
+      const baseRevenue = 420000 + roundNum * 28500 + Math.sin(roundNum) * 18000;
+      const withholdingRate = 0.28 + (roundNum % 4) * 0.015;
+      const taxWithheld = Math.round(baseRevenue * withholdingRate);
+      const netOperating = Math.round(baseRevenue - taxWithheld);
+      const complianceScore = Math.min(100, (96 + (roundNum / 20) * 3.8 + (roundNum % 2) * 0.2)).toFixed(1);
+
+      return {
+        runde: `R${roundNum}`,
+        rundeFull: `Runde ${roundNum}`,
+        rundeNr: roundNum,
+        bruttoOmsetning: Math.round(baseRevenue),
+        tilbakeholdtSkatt: taxWithheld,
+        nettoDrift: netOperating,
+        samsvarsScore: complianceScore,
+        status: roundNum <= 19 ? 'Autonomt Godkjent' : 'Aktiv Sanntid',
+        driftsomrade: ['Energi & Kraft', 'Tech & AI', 'Maritim Logistikk', 'Eiendom & Bygg'][roundNum % 4],
+        dato: `2026-${String(Math.floor((roundNum - 1) / 2) + 1).padStart(2, '0')}-${roundNum % 2 === 1 ? '01' : '15'}`
+      };
+    });
+
+    const NETWORK_NODES = [
+      {
+        id: 'agent-core',
+        label: 'SkatteAgent AS',
+        sublabel: 'Selvstendig Driftsagent',
+        type: 'core',
+        x: 400,
+        y: 230,
+        taxShare: '100% Autonom Overvåking',
+        volume: '12.4M NOK',
+        status: 'Operativ • 0 Avvik',
+        description: 'Uavhengig skatte- og compliance-enhet integrert som autonom driftsagent i konsernet. Tar skatteutvikling på alvor med sanntids regelmotor.'
+      },
+      {
+        id: 'area-tech',
+        label: 'Tech & AI Drift',
+        sublabel: 'Område 01',
+        type: 'division',
+        x: 150,
+        y: 90,
+        taxShare: '22% Selskapsskatt + FoU',
+        volume: '3.8M NOK',
+        status: 'Synkronisert',
+        description: 'Håndterer SkatteFUNN-fradrag, immaterielle rettigheter og internasjonal programvarelisensiering uten manuelle bilag.'
+      },
+      {
+        id: 'area-maritime',
+        label: 'Maritim & Logistikk',
+        sublabel: 'Område 02',
+        type: 'division',
+        x: 650,
+        y: 90,
+        taxShare: 'Rederiskatteordning',
+        volume: '4.1M NOK',
+        status: 'Synkronisert',
+        description: 'Spesialisert tonnasjeskatt, mannskapsoppgjør og grensekryssende MVA-refusjon med direkte ERP-strøm.'
+      },
+      {
+        id: 'area-energy',
+        label: 'Energi & Kraft',
+        sublabel: 'Område 03',
+        type: 'division',
+        x: 150,
+        y: 370,
+        taxShare: 'Grunnrenteskatt 45%',
+        volume: '2.9M NOK',
+        status: 'Aktiv Kontroll',
+        description: 'Sanntidsberegning av grunnrenteskatt, naturressursskatt og investeringsfradrag direkte fra produksjonsdata.'
+      },
+      {
+        id: 'area-property',
+        label: 'Eiendom & Utvikling',
+        sublabel: 'Område 04',
+        type: 'division',
+        x: 650,
+        y: 370,
+        taxShare: 'Justeringsoppstilling MVA',
+        volume: '1.6M NOK',
+        status: 'Synkronisert',
+        description: 'Overvåker justeringsforpliktelser, dokumentavgift og avskrivningssatser på bygg automatisk.'
+      },
+      {
+        id: 'skatteetaten-api',
+        label: 'Skatteetaten API',
+        sublabel: 'Direkte Maskin-til-Maskin',
+        type: 'external',
+        x: 400,
+        y: 55,
+        taxShare: 'A-melding & MVA',
+        volume: '14ms Latens',
+        status: 'Tilkoblet',
+        description: 'Kryptert Altinn 3 / Maskinporten-integrasjon for umiddelbar innrapportering uten menneskelig mellomledd.'
+      },
+      {
+        id: 'escrow-vault',
+        label: 'Skattetrekk Hvelv',
+        sublabel: 'Sperret Tilbakeholdelse',
+        type: 'vault',
+        x: 400,
+        y: 410,
+        taxShare: '4.35M NOK Sikret',
+        volume: '100% Likviditet',
+        status: 'Låst & Sikret',
+        description: 'Automatisert avsetning av forskuddstrekk, arbeidsgiveravgift og beregnet skatt ved hver transaksjon.'
+      }
+    ];
+
+    const NETWORK_LINKS = [
+      { source: 'area-tech', target: 'agent-core', label: '836k NOK' },
+      { source: 'area-maritime', target: 'agent-core', label: '902k NOK' },
+      { source: 'area-energy', target: 'agent-core', label: '1.31M NOK' },
+      { source: 'area-property', target: 'agent-core', label: '352k NOK' },
+      { source: 'agent-core', target: 'skatteetaten-api', label: 'Altinn 3 Synk' },
+      { source: 'agent-core', target: 'escrow-vault', label: 'Tilbakeholdt' }
+    ];
+
+    const LIVE_SYNC_EVENTS = [
+      { id: 'TX-90841', area: 'Energi & Kraft', event: 'Grunnrenteskatt beregnet & låst i hvelv', latency: '11ms', amount: '+142 500 NOK' },
+      { id: 'TX-90840', area: 'Tech & AI Drift', event: 'SkatteFUNN FoU-fradrag validert mot hovedbok', latency: '8ms', amount: '+64 200 NOK' },
+      { id: 'TX-90839', area: 'Maritim & Logistikk', event: 'MVA-oppgjør synkronisert via Maskinporten', latency: '14ms', amount: '+218 900 NOK' },
+      { id: 'TX-90838', area: 'Eiendom & Utvikling', event: 'Justeringsoppstilling signert kryptografisk', latency: '9ms', amount: '+41 000 NOK' },
+      { id: 'TX-90837', area: 'SkatteAgent AS', event: 'Runde 20 Telemetri-snapshot lagret i PG18', latency: '4ms', amount: '0 Avvik' }
+    ];
+
+    let selectedNodeId = 'agent-core';
+    let currentRoundFilter = 'ALL';
+    let selectedRoundNr = 20;
+    let currentRegime = 'ALMINNELIG';
+    let autoEscrowEnabled = true;
+
+    const formatNOK = (val) =>
+      new Intl.NumberFormat('nb-NO', {
+        style: 'currency',
+        currency: 'NOK',
+        maximumFractionDigits: 0
+      }).format(val);
+
+    // 2. TAB SWITCHING
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById(`panel-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isMatch = btn.dataset.tab === tabId;
+        btn.className = isMatch
+          ? 'nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap bg-[#A3FF12] text-[#121417] shadow-[0_0_16px_rgba(163,255,18,0.25)] cursor-pointer'
+          : 'nav-btn flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap text-[#9CA3AF] hover:text-white hover:bg-[#22262C] cursor-pointer';
+      });
+
+      document.querySelectorAll('.rail-btn').forEach((btn) => {
+        const isMatch = btn.dataset.tab === tabId;
+        btn.className = isMatch
+          ? 'rail-btn h-11 w-11 rounded-full flex items-center justify-center transition-all border bg-[#A3FF12] text-[#121417] border-[#A3FF12] shadow-[0_0_15px_rgba(163,255,18,0.3)] cursor-pointer'
+          : 'rail-btn h-11 w-11 rounded-full flex items-center justify-center transition-all border bg-[#191C20] text-[#9CA3AF] border-[#262A30] hover:text-white hover:border-[#3A404A] cursor-pointer';
+      });
+    }
+
+    document.querySelectorAll('.nav-btn, .rail-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // 3. INTERACTIVE NETWORK GRAPH RENDERER
+    function renderNetworkGraph() {
+      const svg = document.getElementById('network-svg');
+      if (!svg) return;
+
+      let html = `
+        <defs>
+          <pattern id="netGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+            <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255, 255, 255, 0.04)" stroke-width="1" />
+          </pattern>
+          <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(163, 255, 18, 0.22)" />
+            <stop offset="100%" stop-color="rgba(163, 255, 18, 0)" />
+          </radialGradient>
+        </defs>
+        <rect width="800" height="470" fill="url(#netGrid)" />
+        <circle cx="400" cy="230" r="145" fill="url(#coreGlow)" />
+      `;
+
+      // Links
+      NETWORK_LINKS.forEach((link) => {
+        const src = NETWORK_NODES.find((n) => n.id === link.source);
+        const tgt = NETWORK_NODES.find((n) => n.id === link.target);
+        if (!src || !tgt) return;
+        const midX = (src.x + tgt.x) / 2;
+        const midY = (src.y + tgt.y) / 2;
+        const isHighlighted = selectedNodeId === src.id || selectedNodeId === tgt.id;
+
+        html += `
+          <g>
+            <line x1="${src.x}" y1="${src.y}" x2="${tgt.x}" y2="${tgt.y}"
+              stroke="${isHighlighted ? '#A3FF12' : '#2E343D'}"
+              stroke-width="${isHighlighted ? '2.5' : '1.5'}"
+              stroke-dasharray="6 6"
+              class="animate-flow-dash" />
+            <rect x="${midX - 44}" y="${midY - 10}" width="88" height="20" rx="10"
+              fill="#191C20" stroke="${isHighlighted ? '#A3FF12' : '#2E343D'}" stroke-width="1" />
+            <text x="${midX}" y="${midY + 3.5}" text-anchor="middle"
+              fill="${isHighlighted ? '#A3FF12' : '#9CA3AF'}" font-size="10" font-weight="600">
+              ${link.label}
+            </text>
+          </g>
+        `;
+      });
+
+      // Nodes
+      NETWORK_NODES.forEach((node) => {
+        const isSelected = selectedNodeId === node.id;
+        const isCore = node.type === 'core';
+        const isExternal = node.type === 'external';
+        const isVault = node.type === 'vault';
+
+        let fill = '#191C20';
+        let stroke = isSelected ? '#A3FF12' : '#323842';
+        if (isCore) {
+          fill = '#1F2918';
+          stroke = '#A3FF12';
+        } else if (isExternal) {
+          fill = '#16222F';
+          stroke = isSelected ? '#A3FF12' : '#38BDF8';
+        } else if (isVault) {
+          fill = '#231D2E';
+          stroke = isSelected ? '#A3FF12' : '#A855F7';
+        }
+
+        const boxW = isCore ? 180 : 158;
+        const boxH = isCore ? 68 : 58;
+
+        html += `
+          <g transform="translate(${node.x - boxW / 2}, ${node.y - boxH / 2})"
+             onclick="selectNetworkNode('${node.id}')"
+             style="cursor: pointer;">
+            <rect width="${boxW}" height="${boxH}" rx="14"
+              fill="${fill}" stroke="${stroke}" stroke-width="${isSelected ? '2.5' : '1.5'}" />
+            <text x="${boxW / 2}" y="${isCore ? 24 : 21}" text-anchor="middle"
+              fill="#FFFFFF" font-size="${isCore ? '13' : '11.5'}" font-weight="700">
+              ${node.label}
+            </text>
+            <text x="${boxW / 2}" y="${isCore ? 41 : 36}" text-anchor="middle"
+              fill="#9CA3AF" font-size="10">
+              ${node.sublabel}
+            </text>
+            <text x="${boxW / 2}" y="${isCore ? 57 : 50}" text-anchor="middle"
+              fill="#A3FF12" font-size="9.5" font-weight="700">
+              ${node.volume}
+            </text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    window.selectNetworkNode = function (nodeId) {
+      selectedNodeId = nodeId;
+      const node = NETWORK_NODES.find((n) => n.id === nodeId);
+      if (node) {
+        document.getElementById('node-status').textContent = node.status;
+        document.getElementById('node-title').textContent = node.label;
+        document.getElementById('node-sublabel').textContent = node.sublabel;
+        document.getElementById('node-desc').textContent = node.description;
+        document.getElementById('node-regime').textContent = node.taxShare;
+        document.getElementById('node-volume').textContent = node.volume;
+      }
+      renderNetworkGraph();
+    };
+
+    // 4. 20 ROUNDS CHART & TABLE RENDERER
+    function renderRoundsView() {
+      let data = ROUNDS_DATA;
+      if (currentRoundFilter === '1-10') data = ROUNDS_DATA.slice(0, 10);
+      if (currentRoundFilter === '11-20') data = ROUNDS_DATA.slice(10, 20);
+
+      // Render SVG Bar Chart
+      const chartContainer = document.getElementById('rounds-chart-container');
+      const chartWidth = 860;
+      const chartHeight = 270;
+      const padLeft = 52;
+      const padBottom = 32;
+      const padTop = 20;
+      const plotH = chartHeight - padBottom - padTop;
+      const plotW = chartWidth - padLeft - 20;
+      const maxVal = 1050000;
+      const colW = plotW / data.length;
+      const barW = Math.min(28, colW * 0.62);
+
+      let svgBars = `<svg viewBox="0 0 ${chartWidth} ${chartHeight}" class="w-full min-w-[640px] h-auto">`;
+
+      // Horizontal gridlines
+      [0, 250000, 500000, 750000, 1000000].forEach((tick) => {
+        const y = padTop + plotH - (tick / maxVal) * plotH;
+        svgBars += `
+          <line x1="${padLeft}" y1="${y}" x2="${chartWidth - 10}" y2="${y}" stroke="#262A30" stroke-dasharray="3 3" />
+          <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" fill="#9CA3AF" font-size="10" font-family="JetBrains Mono">
+            ${tick / 1000}k
+          </text>
+        `;
+      });
+
+      // Bars & Line Points
+      let linePoints = [];
+      data.forEach((d, idx) => {
+        const cx = padLeft + idx * colW + colW / 2;
+        const x = cx - barW / 2;
+
+        const netH = (d.nettoDrift / maxVal) * plotH;
+        const taxH = (d.tilbakeholdtSkatt / maxVal) * plotH;
+        const totalH = netH + taxH;
+
+        const yNet = padTop + plotH - netH;
+        const yTax = yNet - taxH;
+        const yTotal = padTop + plotH - totalH;
+        linePoints.push(`${cx},${yTotal}`);
+
+        svgBars += `
+          <g class="cursor-pointer" onclick="selectRoundRow(${d.rundeNr})">
+            <rect x="${x}" y="${yNet}" width="${barW}" height="${netH}" rx="3" fill="#3F6212" />
+            <rect x="${x}" y="${yTax}" width="${barW}" height="${taxH}" rx="4" fill="#A3FF12" />
+            <text x="${cx}" y="${chartHeight - 10}" text-anchor="middle" fill="#9CA3AF" font-size="10" font-weight="600">
+              ${d.runde}
+            </text>
+          </g>
+        `;
+      });
+
+      svgBars += `<polyline fill="none" stroke="#FFFFFF" stroke-width="2" points="${linePoints.join(' ')}" />`;
+      linePoints.forEach((pt) => {
+        const [px, py] = pt.split(',');
+        svgBars += `<circle cx="${px}" cy="${py}" r="3.5" fill="#A3FF12" stroke="#121417" stroke-width="1.5" />`;
+      });
+
+      svgBars += `</svg>`;
+      chartContainer.innerHTML = svgBars;
+
+      // Render Table
+      const tbody = document.getElementById('rounds-table-body');
+      tbody.innerHTML = data
+        .map((row) => {
+          const isSelected = row.rundeNr === selectedRoundNr;
+          return `
+            <tr onclick="selectRoundRow(${row.rundeNr})" class="cursor-pointer transition-colors ${isSelected ? 'bg-[#A3FF12]/10' : 'hover:bg-[#22262C]'}">
+              <td class="py-3 px-4 font-bold text-white">${row.rundeFull}</td>
+              <td class="py-3 px-4 text-[#9CA3AF]">${row.dato}</td>
+              <td class="py-3 px-4 text-[#E5E7EB]">${row.driftsomrade}</td>
+              <td class="py-3 px-4 text-right font-mono text-[#E5E7EB]">${formatNOK(row.bruttoOmsetning)}</td>
+              <td class="py-3 px-4 text-right font-mono text-[#A3FF12] font-bold">${formatNOK(row.tilbakeholdtSkatt)}</td>
+              <td class="py-3 px-4 text-right">
+                <span class="px-2 py-0.5 rounded-md bg-[#121417] text-[#A3FF12] font-mono font-semibold">${row.samsvarsScore}%</span>
+              </td>
+              <td class="py-3 px-4">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#A3FF12]/15 text-[#A3FF12]">
+                  &#10003; ${row.status}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    window.selectRoundRow = function (nr) {
+      selectedRoundNr = nr;
+      const found = ROUNDS_DATA.find((r) => r.rundeNr === nr);
+      if (found) {
+        document.getElementById('selected-round-badge').textContent = `Valgt runde: #${found.rundeNr} (${found.driftsomrade})`;
+      }
+      renderRoundsView();
+    };
+
+    document.querySelectorAll('.round-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentRoundFilter = btn.dataset.filter;
+        document.querySelectorAll('.round-filter-btn').forEach((b) => {
+          b.className =
+            b.dataset.filter === currentRoundFilter
+              ? 'round-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-[#A3FF12] text-[#121417] cursor-pointer'
+              : 'round-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors bg-[#121417] border border-[#262A30] text-[#9CA3AF] hover:text-white cursor-pointer';
+        });
+        renderRoundsView();
+      });
+    });
+
+    // 5. TAX WITHHOLDING CALCULATOR
+    function updateWithholdingCalc() {
+      const grossInput = document.getElementById('gross-input');
+      const bufferRange = document.getElementById('buffer-range');
+      const gross = Math.max(1, Number(grossInput.value) || 0);
+      const bufferPct = Number(bufferRange.value) || 0;
+
+      document.getElementById('buffer-label').textContent = `${bufferPct}%`;
+
+      const rates = {
+        ALMINNELIG: { base: 22.0, aga: 14.1 },
+        GRUNNRENTE: { base: 45.0, aga: 14.1 },
+        REDERI: { base: 4.5, aga: 14.1 },
+        TECH_FOU: { base: 18.2, aga: 10.6 }
+      };
+
+      const regime = rates[currentRegime];
+      const corp = Math.round(gross * (regime.base / 100));
+      const aga = Math.round(gross * 0.25 * (regime.aga / 100));
+      const buf = Math.round(gross * (bufferPct / 100));
+      const totalWithheld = corp + aga + buf;
+      const netRem = Math.max(0, gross - totalWithheld);
+      const effRate = ((totalWithheld / gross) * 100).toFixed(2);
+
+      document.getElementById('effective-rate-badge').textContent = `Effektiv omholding: ${effRate}%`;
+      document.getElementById('val-corp').textContent = formatNOK(corp);
+      document.getElementById('val-aga').textContent = formatNOK(aga);
+      document.getElementById('val-buf').textContent = formatNOK(buf);
+      document.getElementById('val-total-withheld').textContent = formatNOK(totalWithheld);
+      document.getElementById('val-net-remaining').textContent = formatNOK(netRem);
+
+      document.getElementById('bar-corp').style.width = `${Math.min(100, (corp / gross) * 100)}%`;
+      document.getElementById('bar-aga').style.width = `${Math.min(100, (aga / gross) * 100)}%`;
+      document.getElementById('bar-buf').style.width = `${Math.min(100, (buf / gross) * 100)}%`;
+      document.getElementById('bar-net').style.width = `${Math.max(0, (netRem / gross) * 100)}%`;
+    }
+
+    document.getElementById('gross-input').addEventListener('input', (e) => {
+      document.getElementById('gross-range').value = e.target.value;
+      updateWithholdingCalc();
+    });
+
+    document.getElementById('gross-range').addEventListener('input', (e) => {
+      document.getElementById('gross-input').value = e.target.value;
+      updateWithholdingCalc();
+    });
+
+    document.getElementById('buffer-range').addEventListener('input', updateWithholdingCalc);
+
+    document.querySelectorAll('.regime-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentRegime = btn.dataset.regime;
+        document.querySelectorAll('.regime-btn').forEach((b) => {
+          b.className =
+            b.dataset.regime === currentRegime
+              ? 'regime-btn p-3 rounded-xl border text-left transition-all bg-[#A3FF12]/10 border-[#A3FF12] text-white cursor-pointer'
+              : 'regime-btn p-3 rounded-xl border text-left transition-all bg-[#121417] border-[#262A30] text-[#9CA3AF] hover:border-[#3A404A] cursor-pointer';
+        });
+        updateWithholdingCalc();
+      });
+    });
+
+    document.getElementById('escrow-toggle').addEventListener('click', () => {
+      autoEscrowEnabled = !autoEscrowEnabled;
+      const toggle = document.getElementById('escrow-toggle');
+      const knob = document.getElementById('escrow-knob');
+      const statusText = document.getElementById('escrow-status-text');
+
+      if (autoEscrowEnabled) {
+        toggle.className = 'w-11 h-6 rounded-full transition-colors p-0.5 bg-[#A3FF12] cursor-pointer';
+        knob.className = 'h-5 w-5 rounded-full bg-[#121417] transition-transform translate-x-5';
+        statusText.innerHTML = '<span>&#10003; Klar for automatisk overføring til skattetrekkskonto</span>';
+      } else {
+        toggle.className = 'w-11 h-6 rounded-full transition-colors p-0.5 bg-[#2E343D] cursor-pointer';
+        knob.className = 'h-5 w-5 rounded-full bg-[#121417] transition-transform translate-x-0';
+        statusText.innerHTML = '<span>Manuell godkjenning aktivert</span>';
+      }
+    });
+
+    // 6. CLIPBOARD COPY HELPER (Iframe-safe fallback)
+    window.copyCode = function (elementId, btnEl) {
+      const codeEl = document.getElementById(elementId);
+      if (!codeEl) return;
+      const text = codeEl.textContent;
+
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.opacity = '0';
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        if (navigator.clipboard) navigator.clipboard.writeText(text);
+      }
+      document.body.removeChild(textArea);
+
+      const originalHTML = btnEl.innerHTML;
+      btnEl.innerHTML = '<span>&#10003; Kopiert</span>';
+      const toast = document.getElementById('toast');
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+
+      setTimeout(() => {
+        btnEl.innerHTML = originalHTML;
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2000);
+    };
+
+    // 7. LIVE TELEMETRY PULSE
+    let syncCount = 148920;
+    let tickerIdx = 0;
+    setInterval(() => {
+      syncCount += Math.floor(Math.random() * 8) + 3;
+      const badge = document.getElementById('sync-rate-badge');
+      if (badge) badge.textContent = `${syncCount.toLocaleString('nb-NO')} synk/t`;
+
+      tickerIdx = (tickerIdx + 1) % LIVE_SYNC_EVENTS.length;
+      const ev = LIVE_SYNC_EVENTS[tickerIdx];
+      document.getElementById('ticker-id').textContent = ev.id;
+      document.getElementById('ticker-area').textContent = `${ev.area}:`;
+      document.getElementById('ticker-event').textContent = ev.event;
+      document.getElementById('ticker-amount').textContent = ev.amount;
+      document.getElementById('ticker-latency').textContent = ev.latency;
+    }, 2200);
+
+    // 8. INITIALIZE ON LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      // Calculate KPI Totals from ROUNDS_DATA
+      const totalRev = ROUNDS_DATA.reduce((a, b) => a + b.bruttoOmsetning, 0);
+      const totalTax = ROUNDS_DATA.reduce((a, b) => a + b.tilbakeholdtSkatt, 0);
+      const avgScore = (
+        ROUNDS_DATA.reduce((a, b) => a + Number(b.samsvarsScore), 0) / ROUNDS_DATA.length
+      ).toFixed(2);
+
+      document.getElementById('kpi-total-rev').textContent = formatNOK(totalRev);
+      document.getElementById('kpi-total-tax').textContent = formatNOK(totalTax);
+      document.getElementById('kpi-avg-score').textContent = `${avgScore}%`;
+
+      renderNetworkGraph();
+      renderRoundsView();
+      updateWithholdingCalc();
+    });
+  </script>
+</body>
+</html>
