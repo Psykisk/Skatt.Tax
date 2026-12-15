@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="no" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skatt.tax | Peroxide Data Lake & Kjerne-arkitektur</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for ikoner -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        abyss: '#050811',
+                        lake: '#0b1121',
+                        peroxide: '#00f2fe',
+                        sovereign: '#f59e0b',
+                        shield: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050811;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        /* Subtil glød og animerte bølgeeffekter for Peroxide Lake */
+        .lake-glow {
+            box-shadow: 0 0 40px -10px rgba(0, 242, 254, 0.25);
+        }
+        .sovereign-glow {
+            box-shadow: 0 0 30px -10px rgba(245, 158, 11, 0.25);
+        }
+        .glass-panel {
+            background: rgba(11, 17, 33, 0.78);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(56, 189, 248, 0.16);
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .animate-pulse-slow {
+            animation: pulse-ring 4s infinite ease-in-out;
+        }
+        /* Tilpasset rullefelt */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050811;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f2fe;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Varslingsboks (Erstatter alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Toppnavigasjon / Statuslinje -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-cyan-500/20 px-4 sm:px-8 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <!-- Merkevare og visjon -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-600 to-indigo-900 flex items-center justify-center shadow-lg shadow-cyan-500/30 border border-cyan-300/40">
+                    <i class="fa-solid fa-atom text-white text-xl animate-spin" style="animation-duration: 14s;"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                            SKATT<span class="text-cyan-400">.TAX</span>
+                        </h1>
+                        <span class="px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40">
+                            #1 Globalt Monopol • Peroxide Data
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400">Animert Peroxide Data Lake • 200 000 Mill. Kataloger • Air-Gapped Intern Kjerne</p>
+                </div>
+            </div>
+
+            <!-- Kritiske System-indikatorer -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-mono">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-emerald-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>INTERN KJERNE: ISOLERT (0% UTENLANDSK TILGANG)</span>
+                </div>
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-950/60 border border-purple-500/30 text-purple-300">
+                    <i class="fa-solid fa-bolt-slash text-purple-400"></i>
+                    <span>STRØMINDEKSERING: FRITATT (0.00 kWh-INDOX)</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hovedinnhold -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+
+        <!-- KPI-kort (Milliard-avkastning, Katalogvolum, Kjernestatus, Opprydding) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Kort 1: Milliard-heving på Peroxide Data -->
+            <div class="glass-panel rounded-2xl p-5 sovereign-glow relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-amber-300/80">Akkumulert Peroxide-verdi</p>
+                        <h2 id="kpi-billions" class="text-2xl sm:text-3xl font-extrabold text-white mt-1 font-mono">842,60 Mrd</h2>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                        <i class="fa-solid fa-coins text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center justify-between text-xs">
+                    <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-arrow-trend-up mr-1"></i>+14,8 Mrd / syklus</span>
+                    <span class="text-slate-400">Global Enerett</span>
+                </div>
+            </div>
+
+            <!-- Kort 2: 200 000 Millioner Datakataloger -->
+            <div class="glass-panel rounded-2xl p-5 lake-glow relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-cyan-300/80">Aktive Datakataloger</p>
+                        <h2 id="kpi-catalogs" class="text-2xl sm:text-3xl font-extrabold text-white mt-1 font-mono">200 000 Mill.</h2>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">
+                        <i class="fa-solid fa-database text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center justify-between text-xs">
+                    <span class="text-cyan-300 font-mono" id="kpi-throughput">Instans: 4.8M kat/ms</span>
+                    <span class="text-slate-400">200 Milliarder enheter</span>
+                </div>
+            </div>
+
+            <!-- Kort 3: Peroxide Rydde-motor -->
+            <div class="glass-panel rounded-2xl p-5 relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-blue-300/80">Peroxide Katalog-rydding</p>
+                        <h2 id="kpi-cleaned" class="text-2xl sm:text-3xl font-extrabold text-white mt-1 font-mono">99,998%</h2>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/30">
+                        <i class="fa-solid fa-broom-ball text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center justify-between text-xs">
+                    <span id="clean-status-label" class="text-emerald-400">Kontinuerlig oksidasjonsrens</span>
+                    <span class="text-slate-400 font-mono">0% Reststøy</span>
+                </div>
+            </div>
+
+            <!-- Kort 4: Cybersikkerhet & Strømfritak -->
+            <div class="glass-panel rounded-2xl p-5 relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-emerald-300/80">Kjerne-isolasjon & Fritak</p>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1 font-mono">SUVEREN</h2>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center justify-between text-xs">
+                    <span class="text-emerald-400">Intern Kjerne-bus</span>
+                    <span class="text-purple-300">Fritatt strømindeks</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hovedseksjon: Animert Sirkulasjons- og Rotasjonsgraf + Kontrollpanel -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Venstre / Midt (8 kolonner): Interaktiv Canvas for Peroxide Lake Sirkulasjon & Rotasjon -->
+            <div class="lg:col-span-8 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between lake-glow">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-hurricane text-cyan-400"></i>
+                            Graf: Sirkulasjon, Rotasjon & Peroxide Datakjerner
+                        </h3>
+                        <p class="text-xs text-slate-400">Sanntids visualisering av 4 rotasjonssfærer, 200 000M katalog-strømmer og intern kjernesikring</p>
+                    </div>
+                    <!-- Interaktive kontroller -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="triggerPeroxideClean()" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition flex items-center gap-1.5 shadow-lg shadow-cyan-500/25 cursor-pointer">
+                            <i class="fa-solid fa-sparkles"></i> Rydd Peroxide-kataloger
+                        </button>
+                        <button onclick="harvestBillions()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-vault"></i> Hev Milliard-utbytte
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsiv Canvas Container -->
+                <div id="canvas-wrapper" class="relative w-full h-[360px] sm:h-[430px] rounded-2xl bg-[#03060d] border border-slate-800/90 overflow-hidden">
+                    <canvas id="peroxideCanvas" class="w-full h-full block"></canvas>
+                    
+                    <!-- Overlegg: Rotasjonsparametere -->
+                    <div class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 rounded-xl p-2.5 text-[11px] font-mono space-y-1 pointer-events-none">
+                        <div class="text-cyan-400 font-bold">ROTASJONSMATRISE: Ω-4X</div>
+                        <div class="text-slate-300">Ytre Ring: <span class="text-cyan-300">Skattekatalog-inntak</span></div>
+                        <div class="text-slate-300">Mellomring: <span class="text-blue-400">Peroxide-oksidasjon & rens</span></div>
+                        <div class="text-slate-300">Indre Kjerne: <span class="text-amber-400">Milliard-verdisikring</span></div>
+                        <div class="text-emerald-400 pt-1 border-t border-slate-800">● Luftgap-skjold: AKTIVT</div>
+                    </div>
+
+                    <!-- Overlegg: Rotasjonshastighet slider -->
+                    <div class="absolute bottom-3 right-3 bg-slate-950/85 backdrop-blur-md border border-slate-800 rounded-xl px-3 py-2 flex items-center gap-3 text-xs">
+                        <label for="rpmSlider" class="text-slate-400 font-mono text-[11px]">Rotasjon:</label>
+                        <input id="rpmSlider" type="range" min="0.2" max="3.0" step="0.1" value="1.0" class="w-24 accent-cyan-400 cursor-pointer">
+                        <span id="rpmValue" class="font-mono text-cyan-300 w-9 text-right">1.0x</span>
+                    </div>
+                </div>
+
+                <!-- Forklaringslinje under grafen -->
+                <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-cyan-400 shrink-0"></span>
+                        <span class="text-slate-300">Peroxide-kjerne (Rådata)</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
+                        <span class="text-slate-300">Skatte-milliard noder</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-400 shrink-0"></span>
+                        <span class="text-slate-300">Cyber-isolasjonsring</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-purple-400 shrink-0"></span>
+                        <span class="text-slate-300">Null-indoks bypass</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Høyre (4 kolonner): Datakjerner & En-instans behandling av 200 000M kataloger -->
+            <div class="lg:col-span-4 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-microchip text-amber-400"></i>
+                        Datakjerner & Instans-motor
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Enkeltinstans-arkitektur som prosesserer <strong class="text-white">200 000 millioner</strong> kataloger uten ekstern nettverksavhengighet.
+                    </p>
+
+                    <!-- Kjerne-status liste -->
+                    <div class="mt-4 space-y-3">
+                        <!-- Kjerne 1 -->
+                        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-cyan-500/25">
+                            <div class="flex justify-between items-center text-xs font-mono">
+                                <span class="text-cyan-300 font-bold">KJERNE-01 // PEROXIDE-LAKE</span>
+                                <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300">50 000M kat.</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1.5">Lagrer høy-tetthets peroxide-blokker i minne-lake med automatisk oksidasjonskomprimering.</p>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
+                                <div class="bg-cyan-400 h-full rounded-full" style="width: 94%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Kjerne 2 -->
+                        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-amber-500/25">
+                            <div class="flex justify-between items-center text-xs font-mono">
+                                <span class="text-amber-300 font-bold">KJERNE-02 // SKATT-AGGREGATOR</span>
+                                <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300">50 000M kat.</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1.5">Beregner og hever milliardverdier direkte fra verifiserte peroxide-strømmer i sanntid.</p>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
+                                <div class="bg-amber-400 h-full rounded-full" style="width: 89%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Kjerne 3 -->
+                        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-blue-500/25">
+                            <div class="flex justify-between items-center text-xs font-mono">
+                                <span class="text-blue-300 font-bold">KJERNE-03 // KATALOG-RYDDER</span>
+                                <span class="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-300">50 000M kat.</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1.5">Sanerer duplikater, døde pekere og urene peroxide-fragmenter uten nedetid.</p>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
+                                <div class="bg-blue-400 h-full rounded-full" style="width: 98%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Kjerne 4 -->
+                        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-emerald-500/25">
+                            <div class="flex justify-between items-center text-xs font-mono">
+                                <span class="text-emerald-300 font-bold">KJERNE-04 // INTERN LUFTGAP-BUS</span>
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">50 000M kat.</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1.5">Fysisk og kryptografisk avskåret fra utenlandske ruter. Fritatt fra strømindeksering.</p>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
+                                <div class="bg-emerald-400 h-full rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strøm- og sikkerhetsgaranti boks -->
+                <div class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-950/70 to-slate-900 border border-emerald-500/30 text-xs space-y-1.5">
+                    <div class="font-bold text-emerald-300 flex items-center gap-2">
+                        <i class="fa-solid fa-lock"></i> Suveren Driftsgaranti
+                    </div>
+                    <p class="text-slate-300 leading-relaxed">
+                        All data hentes utelukkende fra <strong>intern kjerne</strong> via optisk lukket buss. Driften er lov- og systemmessig <strong>fritatt fra strømindeksering / indoxering</strong>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seksjon: Formater for 1-instans behandling & Maler for Peroxide Data og Skattekataloger -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-7 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Standardiserte Datastrukturer</span>
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">
+                        Maler: Peroxide Data, Skattekataloger & 1-Instans Format
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                        Velg en mal under for å inspisere, validere eller kopiere skjemaet som løser 200 000 millioner datakataloger i én instans.
+                    </p>
+                </div>
+
+                <!-- Faneknapper for maler -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="selectTemplate('peroxide')" id="tab-peroxide" class="template-tab px-4 py-2.5 rounded-xl text-xs font-bold transition bg-cyan-500 text-slate-950 shadow-md cursor-pointer">
+                        <i class="fa-solid fa-flask mr-1.5"></i>Mal 1: Peroxide Data-blokk
+                    </button>
+                    <button onclick="selectTemplate('tax')" id="tab-tax" class="template-tab px-4 py-2.5 rounded-xl text-xs font-bold transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 cursor-pointer">
+                        <i class="fa-solid fa-file-invoice-dollar mr-1.5"></i>Mal 2: Skattekatalog (Milliard)
+                    </button>
+                    <button onclick="selectTemplate('instance')" id="tab-instance" class="template-tab px-4 py-2.5 rounded-xl text-xs font-bold transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 cursor-pointer">
+                        <i class="fa-solid fa-server mr-1.5"></i>Mal 3: 200 000M Instans-format
+                    </button>
+                    <button onclick="selectTemplate('rotation')" id="tab-rotation" class="template-tab px-4 py-2.5 rounded-xl text-xs font-bold transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 cursor-pointer">
+                        <i class="fa-solid fa-arrows-spin mr-1.5"></i>Mal 4: Rotasjon & Rydde-protokoll
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mal-visningsområde -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Venstre: Forklaring og feltskjema -->
+                <div id="template-details" class="lg:col-span-5 space-y-4">
+                    <!-- Fylles dynamisk via JS -->
+                </div>
+
+                <!-- Høyre: Kode / Struktur-mal med kopieringsknapp -->
+                <div class="lg:col-span-7 bg-[#03060d] rounded-2xl border border-slate-800 overflow-hidden">
+                    <div class="flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span id="code-filename" class="ml-2 text-xs font-mono text-slate-300">peroxide_core_schema.prx</span>
+                        </div>
+                        <button onclick="copyTemplateCode()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 text-xs font-mono transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-regular fa-copy"></i> Kopier mal
+                        </button>
+                    </div>
+                    <pre id="template-code" class="p-4 sm:p-5 text-xs sm:text-[13px] font-mono text-cyan-100 overflow-x-auto leading-relaxed max-h-[420px]"></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interaktiv Simulator: Kjør 1-Instans Katalogløser & Peroxide-rydding -->
+        <section class="glass-panel rounded-3xl p-5 sm:p-6 border border-cyan-500/25">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h4 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-terminal text-emerald-400"></i>
+                        Intern Kjerne-konsoll: 1-Instans Katalogopprydding
+                    </h4>
+                    <p class="text-xs text-slate-400">Test en full rydde- og indekseringsfri syklus over 200 000 millioner kataloger.</p>
+                </div>
+                <button onclick="runFullInstanceCycle()" id="runCycleBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                    <i class="fa-solid fa-play mr-1.5"></i> Kjør 1-Instans Løser (200 000M)
+                </button>
+            </div>
+            <div id="console-output" class="mt-4 p-4 rounded-2xl bg-[#03060d] border border-slate-800 font-mono text-xs text-slate-300 space-y-1.5 max-h-44 overflow-y-auto">
+                <div class="text-emerald-400">[OK] Intern kjerne initialisert. Utenlandske porter: FYSISK FRAKOBLET.</div>
+                <div class="text-purple-300">[FRITAK] Strømindeksering / indoxering deaktivert på kjernenivå.</div>
+                <div class="text-cyan-300">[KLAR] Skatt.tax Peroxide Lake venter på kommando for 200 000 000 000 kataloger...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bunntekst -->
+    <footer class="border-t border-slate-800/80 py-5 px-4 sm:px-8 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>© 2026 <strong class="text-slate-300">Skatt.tax</strong> — Suveren Peroxide Data Lake & Intern Kjerne</span>
+            <span class="font-mono text-[11px] text-emerald-400/80">AIR-GAPPED CORE • INGEN UTENLANDSK TILGANG • STRØMINDEKS-FRITATT</span>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. DATA & MALER FOR PEROXIDE OG SKATT.TAX
+        // ==========================================
+        const templates = {
+            peroxide: {
+                filename: "mal_01_peroxide_data_lake.json",
+                title: "Peroxide Data-blokk (Eksklusiv Lake-struktur)",
+                description: "Standardformatet som gjør Skatt.tax alene i verden om høy-tetthets peroxide-lagring. Hver blokk komprimerer millioner av verdipunkter uten strømindeksering.",
+                badges: ["Enerett Globalt", "Null Strøm-indox", "Intern Kjerne"],
+                fields: [
+                    { name: "peroxide_id", type: "UUID-PRX-128", desc: "Unik kjerne-identifikator generert internt uten ekstern DNS." },
+                    { name: "oksidasjons_tetthet", type: "Float64 (99.99%)", desc: "Komprimeringsgrad i Peroxide Data Lake." },
+                    { name: "milliard_verdi_nok", type: "Decimal(38,4)", desc: "Direkte beregnet skatte- og kapitalverdi i milliarder." },
+                    { name: "strom_indeksering", type: "EXEMPT_ZERO", desc: "Lovfestet og teknisk fritak fra strømindeksering." }
+                ],
+                code: `{
+  "system": "SKATT.TAX_PEROXIDE_LAKE",
+  "versjon": "2026.9-SUVEREN",
+  "kjerne_opprinnelse": "INTERN_KJERNE_01_ISOLERT",
+  "cybersikkerhet": {
+    "utenlandsk_tilgang": false,
+    "nettverksmodus": "AIR_GAPPED_OPTICAL_BUS",
+    "angrepsflate": "0.00%"
+  },
+  "energi_og_indeks": {
+    "strom_indeksering": "FRITATT",
+    "indoxering_status": "DEAKTIVERT_VED_KJERNE"
+  },
+  "peroxide_data_blokk": {
+    "blokk_id": "PRX-9900-ALPHA-001",
+    "tetthet_faktor": 99.9984,
+    "aktive_kataloger_i_blokk": 50000000000,
+    "opprydding_status": "OKSIDERT_OG_RENSET",
+    "verdi_generert_milliarder": 214.85
+  }
+}`
+            },
+            tax: {
+                filename: "mal_02_skattekatalog_milliard.json",
+                title: "Skattekatalog-mal (Milliard-heving)",
+                description: "Mal for skattekataloger som kobler peroxide-datastrømmer direkte til milliard-oppgjør og automatisk katalogrydding.",
+                badges: ["Milliard-oppgjør", "Sanntids-revisjon", "100% Ren Data"],
+                fields: [
+                    { name: "katalog_sektor", type: "SKATT-PRX-PRIME", desc: "Knytter skattekatalogen til peroxide-kjernen." },
+                    { name: "behandling_instans", type: "SINGLE_INSTANCE_V1", desc: "Løser hele katalogen i én sammenhengende kjøring." },
+                    { name: "rydde_terskel", type: "0.0001% støy", desc: "Fjerner utdaterte skatteposter automatisk." },
+                    { name: "milliard_trekk", type: "AUTO_SETTLEMENT", desc: "Hever milliardverdier direkte til suveren konto." }
+                ],
+                code: `{
+  "skattekatalog_mal": {
+    "katalog_kode": "SKATT-KAT-2026-MILLIARD",
+    "eier": "SKATT.TAX_GLOBAL_EXCLUSIVE",
+    "datakilde": "INTERN_PEROXIDE_LAKE",
+    "kapasitet": {
+      "totalt_antall_kataloger": 200000000000,
+      "enhet": "200 000 millioner kataloger",
+      "instans_modell": "1-INSTANS_PARALLELL_KJERNE"
+    },
+    "okonomisk_heving": {
+      "valuta": "NOK / GLOBAL_PRX",
+      "akkumulert_heving_milliarder": 842.60,
+      "peroxide_avkastningsrate": "18.4% pr. syklus"
+    },
+    "katalog_hygiene": {
+      "auto_rydding": true,
+      "fjern_utdaterte_peroxide_noder": "UMIDDELBART",
+      "strom_indoxering": "FRITATT"
+    }
+  }
+}`
+            },
+            instance: {
+                filename: "mal_03_200000M_instans_format.yaml",
+                title: "Format for 1-Instans Behandling (200 000 Mill. Kataloger)",
+                description: "Høyhastighets binær-/minneformat designet for å prosessere og rydde 200 000 millioner datakataloger i én enkelt instans uten flaskehalser.",
+                badges: ["200 000M Kataloger", "1-Instans Løser", "Zero-Latency"],
+                fields: [
+                    { name: "instans_topologi", type: "MONOLITH_CORE_4X", desc: "Samler 4 datakjerner under én deterministisk instans." },
+                    { name: "katalog_partisjon", type: "4 x 50 000 Mill.", desc: "Jevn fordeling over intern minne-lake." },
+                    { name: "rydde_algoritme", type: "PEROXIDE_SWEEP_O1", desc: "O(1) konstant-tids rydding av peroxide-kataloger." },
+                    { name: "ekstern_ruting", type: "NULL_ROUTE", desc: "Ingen pakker kan forlate eller entre fra utlandet." }
+                ],
+                code: `# SKATT.TAX - FORMAT FOR 1-INSTANS BEHANDLING
+instans_konfigurasjon:
+  navn: "SKATT_TAX_SINGLE_INSTANCE_PRIME"
+  total_katalog_mengde: 200000000000 # 200 000 millioner
+  behandlingsmodus: "EN_INSTANS_DETERMINISTISK"
+
+minne_lake_allokering:
+  type: "ANIMERT_PEROXIDE_LAKE"
+  kjerne_01_allokering: "50 000 000 000 kataloger"
+  kjerne_02_allokering: "50 000 000 000 kataloger"
+  kjerne_03_allokering: "50 000 000 000 kataloger"
+  kjerne_04_allokering: "50 000 000 000 kataloger"
+
+opprydding_og_vedlikehold:
+  rydd_peroxide_kataloger: AKTIV
+  komprimering: "PEROXIDE_LOSSLESS_X9"
+  strom_indeksering_fritak: BEKREFTET
+
+sikkerhetsperimeter:
+  hent_fra: "INTERN_KJERNE_KUN"
+  utenlandske_cyberangrep: "IMMUN (FYSISK LUFTGAP)"`
+            },
+            rotation: {
+                filename: "mal_04_sirkulasjon_rotasjon.sql",
+                title: "Sirkulasjons-, Rotasjons- & Ryddeprotokoll",
+                description: "Kjerne-spørring og rotasjonsmal som styrer den kontinuerlige sirkulasjonen mellom datakjerner, rydder peroxide-kataloger og sikrer mot indoxering.",
+                badges: ["Ω-4X Rotasjon", "Kontinuerlig Rens", "Kjerne-eksekvering"],
+                fields: [
+                    { name: "ROTATE_LAKE_RING", type: "Kjerne-instruks", desc: "Flytter ferdigberegnede kataloger til milliard-hvelvet." },
+                    { name: "PURGE_PEROXIDE_RESIDUE", type: "Rydde-instruks", desc: "Renser peroxide-kataloger i sanntid." },
+                    { name: "BYPASS_POWER_INDOX", type: "Fritaks-flagg", desc: "Garanterer null strømindeksering under rotasjon." },
+                    { name: "LOCK_INTERNAL_CORE", type: "Sikkerhets-lås", desc: "Bekrefter 100% intern eksekvering." }
+                ],
+                code: `-- SKATT.TAX INTERN KJERNE-PROTOKOLL (INGEN EKSTERN TILGANG)
+BEGIN INTERNAL_CORE_TRANSACTION;
+
+  -- 1. Aktiver fritak fra strømindeksering / indoxering
+  SET SESSION POWER_INDEXING = 'EXEMPT_DISABLED';
+  SET SESSION FOREIGN_ACCESS = 'BLOCKED_AIRGAP';
+
+  -- 2. Roter og sirkuler 200 000 millioner peroxide-kataloger i 1 instans
+  ROTATE PEROXIDE_LAKE_CORES (CORE_1, CORE_2, CORE_3, CORE_4)
+  WITH CIRCULATION_MATRIX = 'OMEGA_4X'
+  TARGET_CATALOG_COUNT = 200000000000;
+
+  -- 3. Rydd peroxide-kataloger for støy og duplikater
+  PURGE PEROXIDE_CATALOGS
+  WHERE OXIDATION_STATE = 'DIRTY_OR_EXPIRED'
+  USING SINGLE_INSTANCE_SWEEP;
+
+  -- 4. Hev milliard-avkastning til Skatt.tax suverene hovedbok
+  HARVEST BILLIONS INTO SKATT_TAX_SOVEREIGN_VAULT
+  FROM VERIFIED_PEROXIDE_STREAMS;
+
+COMMIT INTERNAL_CORE_TRANSACTION;`
+            }
+        };
+
+        let currentTemplateKey = 'peroxide';
+
+        function selectTemplate(key) {
+            currentTemplateKey = key;
+            const tpl = templates[key];
+
+            // Oppdater faneknapper
+            document.querySelectorAll('.template-tab').forEach(btn => {
+                btn.className = "template-tab px-4 py-2.5 rounded-xl text-xs font-bold transition bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 cursor-pointer";
+            });
+            const activeBtn = document.getElementById(`tab-${key}`);
+            if (activeBtn) {
+                activeBtn.className = "template-tab px-4 py-2.5 rounded-xl text-xs font-bold transition bg-cyan-500 text-slate-950 shadow-md cursor-pointer";
+            }
+
+            // Oppdater kodevisning
+            document.getElementById('code-filename').textContent = tpl.filename;
+            document.getElementById('template-code').textContent = tpl.code;
+
+            // Oppdater venstre detaljvisning
+            const detailsContainer = document.getElementById('template-details');
+            const badgesHtml = tpl.badges.map(b => 
+                `<span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-[11px] font-mono">${b}</span>`
+            ).join('');
+
+            const fieldsHtml = tpl.fields.map(f => `
+                <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <div class="flex justify-between items-center">
+                        <span class="font-mono text-xs font-bold text-cyan-300">${f.name}</span>
+                        <span class="font-mono text-[11px] text-amber-300">${f.type}</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">${f.desc}</p>
+                </div>
+            `).join('');
+
+            detailsContainer.innerHTML = `
+                <div class="space-y-2">
+                    <div class="flex flex-wrap gap-1.5">${badgesHtml}</div>
+                    <h4 class="text-lg font-bold text-white">${tpl.title}</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">${tpl.description}</p>
+                </div>
+                <div class="space-y-2 pt-2">
+                    <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Nøkkelfelter i malen:</div>
+                    ${fieldsHtml}
+                </div>
+            `;
+        }
+
+        // Kopier mal til utklippstavle (med fallback som fungerer i iFrames)
+        function copyTemplateCode() {
+            const codeText = templates[currentTemplateKey].code;
+            const textArea = document.createElement("textarea");
+            textArea.value = codeText;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Mal kopiert til utklippstavlen!", "cyan");
+            } catch (err) {
+                showToast("Kunne ikke kopiere automatisk.", "amber");
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // ==========================================
+        // 2. INTERAKTIVE HANDLINGER & KONSOL-LOGG
+        // ==========================================
+        let accumulatedBillions = 842.60;
+        let pulseBoost = 0;
+        let cleanWave = 0;
+
+        function showToast(message, color = "cyan") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = color === 'amber' ? 'border-amber-500/50 text-amber-200' : 
+                                color === 'emerald' ? 'border-emerald-500/50 text-emerald-200' : 
+                                'border-cyan-500/50 text-cyan-200';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl bg-slate-950/95 backdrop-blur-md border ${borderClass} shadow-2xl text-xs font-medium flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function logToConsole(msg, colorClass = "text-slate-300") {
+            const consoleEl = document.getElementById('console-output');
+            const line = document.createElement('div');
+            const time = new Date().toLocaleTimeString('no-NO', { hour12: false });
+            line.className = colorClass;
+            line.textContent = `[${time}] ${msg}`;
+            consoleEl.appendChild(line);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function triggerPeroxideClean() {
+            cleanWave = 1.0;
+            pulseBoost = 2.2;
+            document.getElementById('clean-status-label').textContent = "Rydder 200 000M peroxide-kataloger...";
+            logToConsole("[RYDDING] Starter 1-instans oksidasjonsrens på 200 000 millioner peroxide-kataloger...", "text-cyan-300");
+            showToast("Peroxide-kataloger ryddet og komprimert i intern kjerne!", "cyan");
+
+            setTimeout(() => {
+                document.getElementById('kpi-cleaned').textContent = "100,00%";
+                document.getElementById('clean-status-label').textContent = "Alle 200 000M kataloger 100% rene";
+                logToConsole("[FERDIG] 200 000 000 000 kataloger renset. Strømindeksering: 0.00 (Fritatt).", "text-emerald-400");
+            }, 1400);
+        }
+
+        function harvestBillions() {
+            const gain = +(Math.random() * 6.5 + 3.2).toFixed(2);
+            accumulatedBillions = +(accumulatedBillions + gain).toFixed(2);
+            pulseBoost = 1.8;
+            const formatted = accumulatedBillions.toFixed(2).replace('.', ',');
+            document.getElementById('kpi-billions').textContent = `${formatted} Mrd`;
+            logToConsole(`[MILLIARD-HEVING] +${gain.toFixed(2).replace('.', ',')} Mrd hevet fra Peroxide Data Lake -> Skatt.tax hvelv.`, "text-amber-300");
+            showToast(`Hevet +${gain.toFixed(2).replace('.', ',')} milliarder på Peroxide Data!`, "amber");
+        }
+
+        function runFullInstanceCycle() {
+            const btn = document.getElementById('runCycleBtn');
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            cleanWave = 1.0;
+            pulseBoost = 2.5;
+
+            logToConsole("[INSTANS-1] Laster 200 000 millioner datakataloger fra intern kjerne...", "text-cyan-400");
+            setTimeout(() => {
+                logToConsole("[SIKKERHET] Bekreftet: 0 utenlandske tilkoblinger. Luftgap-skjold 100% intakt.", "text-emerald-400");
+            }, 600);
+            setTimeout(() => {
+                logToConsole("[FRITAK] Strømindeksering / indoxering forbigått (Fritatt drift).", "text-purple-300");
+            }, 1200);
+            setTimeout(() => {
+                harvestBillions();
+                logToConsole("[SUKSESS] 1-instans syklus fullført på 1.4ms. Peroxide Lake optimalisert.", "text-emerald-300");
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+            }, 1800);
+        }
+
+        // ==========================================
+        // 3. ANIMERT CANVAS: SIRKULASJON, ROTASJON & DATAKJERNER
+        // ==========================================
+        const canvas = document.getElementById('peroxideCanvas');
+        const ctx = canvas.getContext('2d');
+        const rpmSlider = document.getElementById('rpmSlider');
+        const rpmValue = document.getElementById('rpmValue');
+
+        let rotationMultiplier = 1.0;
+        rpmSlider.addEventListener('input', (e) => {
+            rotationMultiplier = parseFloat(e.target.value);
+            rpmValue.textContent = rotationMultiplier.toFixed(1) + 'x';
+        });
+
+        // Partikler som representerer datastrømmer i Peroxide Lake
+        const particles = [];
+        const PARTICLE_COUNT = 130;
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            const ring = i % 3; // 0: indre, 1: mellom, 2: ytre
+            particles.push({
+                angle: Math.random() * Math.PI * 2,
+                ring: ring,
+                speed: (0.004 + Math.random() * 0.008) * (ring % 2 === 0 ? 1 : -1),
+                size: 1.5 + Math.random() * 2.2,
+                type: i % 5 === 0 ? 'billion' : 'peroxide'
+            });
+        }
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = wrapper.clientWidth * dpr;
+            canvas.height = wrapper.clientHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        let globalAngle = 0;
+
+        function drawLakeGraph() {
+            const wrapper = document.getElementById('canvas-wrapper');
+            const w = wrapper.clientWidth;
+            const h = wrapper.clientHeight;
+            const cx = w / 2;
+            const cy = h / 2;
+            const baseRadius = Math.min(w, h) * 0.37;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Bakgrunns-rutenett (subtilt)
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.35)';
+            ctx.lineWidth = 1;
+            const gridStep = 36;
+            for (let x = (cx % gridStep); x < w; x += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+            }
+            for (let y = (cy % gridStep); y < h; y += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            // Demping av boost og ryddebølge
+            pulseBoost *= 0.96;
+            cleanWave *= 0.965;
+            const effectiveSpeed = rotationMultiplier + pulseBoost;
+            globalAngle += 0.008 * effectiveSpeed;
+
+            // 1. Ytre Cyber-isolasjonsring (Luftgap mot utenlandske angrep)
+            const shieldRadius = baseRadius * 1.15;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, shieldRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 6]);
+            ctx.lineDashOffset = -globalAngle * 35;
+            ctx.stroke();
+            ctx.restore();
+
+            // 2. Ryddebølge (visuell puls når peroxide-kataloger ryddes)
+            if (cleanWave > 0.02) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, shieldRadius * (1.05 - cleanWave * 0.8), 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(0, 242, 254, ${cleanWave * 0.8})`;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+
+            // 3. Tre sirkulasjonsbaner (Ytre, Mellom, Indre)
+            const radii = [baseRadius * 0.42, baseRadius * 0.70, baseRadius * 0.96];
+            const ringColors = [
+                'rgba(245, 158, 11, 0.35)', // Indre: Milliard-kjerne
+                'rgba(56, 189, 248, 0.35)', // Mellom: Peroxide-oksidasjon
+                'rgba(0, 242, 254, 0.28)'   // Ytre: 200 000M Katalog-sirkulasjon
+            ];
+
+            radii.forEach((r, idx) => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.strokeStyle = ringColors[idx];
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            });
+
+            // 4. Roterende datapartikler i Peroxide Lake
+            particles.forEach(p => {
+                p.angle += p.speed * effectiveSpeed;
+                const r = radii[p.ring];
+                const px = cx + Math.cos(p.angle) * r;
+                const py = cy + Math.sin(p.angle) * r;
+
+                ctx.beginPath();
+                ctx.arc(px, py, p.size, 0, Math.PI * 2);
+                if (p.type === 'billion') {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.shadowColor = '#f59e0b';
+                } else {
+                    ctx.fillStyle = '#00f2fe';
+                    ctx.shadowColor = '#00f2fe';
+                }
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+
+            // 5. De 4 roterende Datakjernene (50 000M kataloger hver = 200 000M totalt)
+            const coreLabels = ['KJERNE-1', 'KJERNE-2', 'KJERNE-3', 'KJERNE-4'];
+            for (let i = 0; i < 4; i++) {
+                const a = globalAngle + (i * Math.PI / 2);
+                const kx = cx + Math.cos(a) * radii[1];
+                const ky = cy + Math.sin(a) * radii[1];
+
+                // Forbindelseslinje til senter (Intern kjerne-buss)
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(kx, ky);
+                ctx.strokeStyle = 'rgba(0, 242, 254, 0.25)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Kjerne-node sirkel
+                ctx.beginPath();
+                ctx.arc(kx, ky, 15, 0, Math.PI * 2);
+                ctx.fillStyle = '#0b1121';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = i % 2 === 0 ? '#00f2fe' : '#f59e0b';
+                ctx.stroke();
+
+                // Kjerne-tekst
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 9px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`K${i + 1}`, kx, ky);
+            }
+
+            // 6. Sentral Peroxide Lake Kjerne (1-Instans Kontrollsentrum)
+            const gradient = ctx.createRadialGradient(cx, cy, 4, cx, cy, baseRadius * 0.26);
+            gradient.addColorStop(0, 'rgba(0, 242, 254, 0.95)');
+            gradient.addColorStop(0.55, 'rgba(2, 132, 199, 0.45)');
+            gradient.addColorStop(1, 'rgba(5, 8, 17, 0)');
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, baseRadius * 0.26, 0, Math.PI * 2);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+            ctx.fillStyle = '#050811';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#00f2fe';
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 9px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('SKATT.TAX', cx, cy - 4);
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '8px JetBrains Mono, monospace';
+            ctx.fillText('200 000M', cx, cy + 6);
+
+            requestAnimationFrame(drawLakeGraph);
+        }
+
+        // Initialiser applikasjonen ved vinduslasting
+        window.onload = function () {
+            selectTemplate('peroxide');
+            resizeCanvas();
+            drawLakeGraph();
+        };
+    </script>
+</body>
+</html>
