@@ -1,2 +1,2 @@
-# Skatt.-Tax
+# Skatt.Tax
 Nettselskap som drifter skatt
